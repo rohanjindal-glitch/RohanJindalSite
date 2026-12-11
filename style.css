@@ -110,8 +110,8 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
 .back{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:inline-block;margin-bottom:2.5rem}
 .back:hover{color:var(--ink)}
 .post-head h1{font-size:clamp(2.2rem,5.5vw,4rem);margin-top:1rem;margin-bottom:2.5rem}
-.post-cover{width:min(1100px,100% - 2rem);margin:0 auto 3.5rem;max-height:70vh;overflow:hidden}
-.post-cover img{width:100%;max-height:70vh;object-fit:cover}
+.post-cover{width:min(860px,100% - 2rem);margin:0 auto 3.5rem}
+.post-cover img{max-width:100%;max-height:80vh;margin-inline:auto}
 .prose{font-family:var(--serif);font-size:clamp(1.25rem,2vw,1.42rem);line-height:1.75;font-weight:400}
 .prose p{margin-bottom:1.35rem}
 .prose h2{margin:3rem 0 1.5rem;font-size:clamp(1.9rem,3.4vw,2.5rem);font-style:italic}
