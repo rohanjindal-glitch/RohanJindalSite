@@ -6,7 +6,7 @@ window.POSTS = [
   title: "A Ticket to Ahmedabad: A Journey Beyond Cricket",
   date: "2026-12-11",
   series: "Straight Up From My Diary",
-  cover: "images/ahmedabad-train.jpg",
+  cover: "images/enjoy-the-path.jpg",
   excerpt: "I left for a cricket match. Somewhere between a shared berth and a game of Ludo, strangers taught me something about being human.",
   body: `There is something different about travelling alone once you start growing up. The destinations still excite you, the railway stations still carry the same chaos, and the window seat is still your favourite place to exist. The world hasn't changed. The one looking at it has.
 
