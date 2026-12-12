@@ -1,162 +1,243 @@
-# Gallery order and captions. Photos in images/gallery that are not listed here are added at the end automatically.
+# Gallery order, captions and genres. Photos in images/gallery that are not listed here are added at the end automatically.
+# Genres: street, portrait, concerts, events, architecture, landscape, abstract
 photos:
   - image: /images/gallery/p13.webp
     caption: Feel everything. Let yourself be.
+    genre: landscape
   - image: /images/gallery/p14.webp
     caption: Soft voices carry the farthest.
+    genre: portrait
   - image: /images/gallery/p15.webp
     caption: Sing like no one is keeping score.
+    genre: concerts
   - image: /images/gallery/p16.webp
     caption: The song outlives the stage.
+    genre: concerts
   - image: /images/gallery/p17.webp
     caption: Every song begins as a nervous breath.
+    genre: concerts
   - image: /images/gallery/p18.webp
     caption: What matters most is rarely in the frame.
+    genre: street
   - image: /images/gallery/p19.webp
     caption: Keep pedalling; the view will change.
+    genre: street
   - image: /images/gallery/p20.webp
     caption: Rain only feels heavy if you fight it.
+    genre: street
   - image: /images/gallery/p21.webp
     caption: We carry more than we notice.
+    genre: portrait
   - image: /images/gallery/p22.webp
     caption: Some stories wait on the shelf for us.
+    genre: events
   - image: /images/gallery/p23.webp
     caption: What we leave behind still remembers us.
+    genre: portrait
   - image: /images/gallery/p24.webp
     caption: Every crowd is made of quiet listeners.
+    genre: events
   - image: /images/gallery/p25.webp
     caption: Stand tall, even in borrowed light.
+    genre: events
   - image: /images/gallery/p26.webp
     caption: Applause fades; the lesson stays.
+    genre: events
   - image: /images/gallery/p27.webp
     caption: Bold colours for brave days.
+    genre: events
   - image: /images/gallery/p28.webp
     caption: Behind every lens, a patient eye.
+    genre: events
   - image: /images/gallery/p29.webp
     caption: Light finds those who keep playing.
+    genre: concerts
   - image: /images/gallery/p30.webp
     caption: Even in the dark, the music knows the way.
+    genre: concerts
   - image: /images/gallery/p31.webp
     caption: Dance inside the swirl, don't run from it.
+    genre: concerts
   - image: /images/gallery/p32.webp
     caption: Happiness is small, held carefully.
+    genre: portrait
   - image: /images/gallery/p33.webp
     caption: Pride needs no frame.
+    genre: portrait
   - image: /images/gallery/p34.webp
     caption: A smile costs nothing and means everything.
+    genre: portrait
   - image: /images/gallery/p35.webp
     caption: Small eyes see the biggest wonders.
+    genre: portrait
   - image: /images/gallery/p36.webp
     caption: Become the light; the shadow stays loyal.
+    genre: abstract
   - image: /images/gallery/p37.webp
     caption: Small figures, long shadows.
+    genre: abstract
   - image: /images/gallery/p38.webp
     caption: Empty spaces are where we hear ourselves.
+    genre: abstract
   - image: /images/gallery/p39.webp
     caption: Sing through the smoke.
+    genre: concerts
   - image: /images/gallery/p40.webp
     caption: Raise your hand to the light.
+    genre: concerts
   - image: /images/gallery/p41.webp
     caption: Joy looks brightest from far away.
+    genre: concerts
   - image: /images/gallery/p42.webp
     caption: Somewhere in the crowd, a moment was mine.
+    genre: concerts
   - image: /images/gallery/p43.webp
     caption: Reach out; the light reaches back.
+    genre: concerts
   - image: /images/gallery/p44.webp
     caption: Some nights glow from the inside.
+    genre: concerts
   - image: /images/gallery/p45.webp
     caption: Blue lights, warm hearts.
+    genre: concerts
   - image: /images/gallery/p46.webp
     caption: Fire on stage, calm in the chest.
+    genre: concerts
   - image: /images/gallery/p47.webp
     caption: Every ending quietly says restart.
+    genre: concerts
   - image: /images/gallery/p48.webp
     caption: Own the stage you are given.
+    genre: concerts
   - image: /images/gallery/p49.webp
     caption: Let the colour find you.
+    genre: concerts
   - image: /images/gallery/p50.webp
     caption: Write your name in light.
+    genre: concerts
   - image: /images/gallery/p51.webp
     caption: Small on stage, big in spirit.
+    genre: concerts
   - image: /images/gallery/p52.webp
     caption: Be the rain, not the storm.
+    genre: landscape
   - image: /images/gallery/p53.webp
     caption: Too young to understand forever.
+    genre: street
   - image: /images/gallery/p54.webp
     caption: Beauty is what grief leaves behind.
+    genre: architecture
   - image: /images/gallery/p55.webp
     caption: Every climb starts at the bottom step.
+    genre: architecture
   - image: /images/gallery/p56.webp
     caption: Walk on; the road is learning you.
+    genre: architecture
   - image: /images/gallery/p57.webp
     caption: Stillness is only sacred timing.
+    genre: architecture
   - image: /images/gallery/p58.webp
     caption: The sky was never trapped.
+    genre: abstract
   - image: /images/gallery/p59.webp
     caption: The noise slows down on its own.
+    genre: abstract
   - image: /images/gallery/p60.webp
     caption: Full days make room for quiet ones.
+    genre: abstract
   - image: /images/gallery/p61.webp
     caption: We weren't looking for answers.
+    genre: landscape
   - image: /images/gallery/p62.webp
     caption: Sit with the horizon a while.
+    genre: landscape
   - image: /images/gallery/p63.webp
     caption: Art waits patiently for its viewer.
+    genre: events
   - image: /images/gallery/p64.webp
     caption: Every face holds a story.
+    genre: events
   - image: /images/gallery/p65.webp
     caption: Quiet rooms speak the loudest.
+    genre: architecture
   - image: /images/gallery/p66.webp
     caption: Light walks the halls before we do.
+    genre: architecture
   - image: /images/gallery/p67.webp
     caption: Look closer, then look again.
+    genre: architecture
   - image: /images/gallery/p68.webp
     caption: A stage is just a place to be brave.
+    genre: concerts
   - image: /images/gallery/p69.webp
     caption: Fate changes direction like the wind.
+    genre: street
   - image: /images/gallery/p70.webp
     caption: One light is enough to begin.
+    genre: concerts
   - image: /images/gallery/p71.webp
     caption: Roots grow where you learn.
+    genre: architecture
   - image: /images/gallery/p72.webp
     caption: Red bricks hold old dreams.
+    genre: architecture
   - image: /images/gallery/p73.webp
     caption: Some doors frame the whole road.
+    genre: architecture
   - image: /images/gallery/p74.webp
     caption: Look up; every building was a dream first.
+    genre: architecture
   - image: /images/gallery/p75.webp
     caption: Curves teach patience.
+    genre: architecture
   - image: /images/gallery/p76.webp
     caption: Find your path between the trees.
+    genre: street
   - image: /images/gallery/p77.webp
     caption: The city blurs; you don't have to.
+    genre: street
   - image: /images/gallery/p78.webp
     caption: Build tall, stay grounded.
+    genre: architecture
   - image: /images/gallery/p79.webp
     caption: Happiness hides in small moments.
+    genre: street
   - image: /images/gallery/p80.webp
     caption: Before anything moves, it learns to glow.
+    genre: landscape
   - image: /images/gallery/p5.webp
     caption: Through the arch
+    genre: architecture
   - image: /images/gallery/p3.webp
     caption: Swing
+    genre: street
   - image: /images/gallery/p1.webp
     caption: Mumbai
+    genre: architecture
   - image: /images/gallery/p2.webp
     caption: ""
+    genre: street
   - image: /images/gallery/p4.webp
     caption: ""
+    genre: landscape
   - image: /images/gallery/p6.webp
     caption: ""
+    genre: street
   - image: /images/gallery/p7.webp
     caption: ""
+    genre: landscape
   - image: /images/gallery/p8.webp
     caption: ""
+    genre: portrait
   - image: /images/gallery/p9.webp
     caption: ""
+    genre: abstract
   - image: /images/gallery/p10.webp
     caption: ""
+    genre: architecture
   - image: /images/gallery/p11.webp
     caption: ""
+    genre: landscape
   - image: /images/gallery/p12.webp
     caption: ""
+    genre: concerts

@@ -210,3 +210,18 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
 .prose img{max-width:100%;margin:2.5rem auto}
 .prose hr{border:0;border-top:1px solid var(--line);margin:3rem 0}
 .prose h3{font-family:var(--serif);font-weight:400;font-size:1.6rem;margin:2.4rem 0 1rem}
+
+/* photo genres */
+.pills{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:-1.5rem;margin-bottom:2.5rem}
+.pill{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;padding:.6rem 1rem;border:1px solid var(--line);border-radius:99px;color:var(--muted);transition:color .3s,border-color .3s,background .3s}
+.pill sup{font-size:.6rem;letter-spacing:0;margin-left:.35rem;vertical-align:.35em;opacity:.7}
+.pill:hover{color:var(--ink);border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pill.on sup{color:var(--accent);opacity:1}
+.masonry{transition:opacity .28s var(--ease),transform .28s var(--ease)}
+.masonry.fading{opacity:0;transform:translateY(8px)}
+@media(max-width:560px){
+  .pills{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1.2rem;padding-inline:1.2rem;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none}
+}

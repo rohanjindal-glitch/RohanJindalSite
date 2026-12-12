@@ -53,8 +53,20 @@ collections:
             label: Photos
             label_singular: Photo
             widget: list
-            summary: "{{caption}}"
+            summary: "{{genre}}  ·  {{caption}}"
             add_to_top: true
             fields:
               - { name: image, label: Photo, widget: image, media_folder: /images/gallery, public_folder: /images/gallery }
               - { name: caption, label: Caption, widget: string, required: false }
+              - name: genre
+                label: Genre
+                widget: select
+                required: false
+                options:
+                  - { label: Street, value: street }
+                  - { label: Portrait, value: portrait }
+                  - { label: Concerts, value: concerts }
+                  - { label: Events, value: events }
+                  - { label: Architecture, value: architecture }
+                  - { label: Landscape, value: landscape }
+                  - { label: "Abstract & Minimal", value: abstract }

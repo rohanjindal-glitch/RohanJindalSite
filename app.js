@@ -1,5 +1,5 @@
 (function () {
-  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, BOOK = window.BOOK;
+  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, GENRES = window.GENRES || [], BOOK = window.BOOK;
   const view = document.getElementById("view");
   const wipe = document.getElementById("wipe");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -84,16 +84,19 @@
       </article>`;
     },
 
-    photography() {
+    photography(genre) {
+      const g = GENRES.find(x => x.slug === genre);
+      if (genre && !g) return pages.notfound();
+      const pills = [{ slug: "", name: "All", count: PHOTOS.length }, ...GENRES]
+        .map(x => `<a class="pill${x.slug === (genre || "") ? " on" : ""}" data-genre="${x.slug}" href="/photography${x.slug ? "/" + x.slug : ""}">${esc(x.name)}<sup>${x.count}</sup></a>`).join("");
       return `
       <section class="wrap page-head">
         <p class="eyebrow rv">Photography</p>
         <h1 class="rv" style="--d:.08s">Until color</h1>
-        <p class="lede rv" style="--d:.16s">Street frames, light, and strangers passing through it.</p>
+        <p class="lede rv genre-lede" style="--d:.16s">${esc(g ? g.blurb : "Street frames, light, and strangers passing through it.")}</p>
       </section>
-      <section class="wrap-wide"><div class="masonry">
-        ${PHOTOS.map((p, i) => `<figure class="m-item rv" data-i="${i}">${img(p.src, p.title || "Photograph " + (i + 1))}${p.title ? `<figcaption>${esc(p.title)}</figcaption>` : ""}</figure>`).join("")}
-      </div></section>
+      <nav class="wrap pills rv" style="--d:.2s" aria-label="Photo genres">${pills}</nav>
+      <section class="wrap-wide"><div class="masonry" id="masonry">${gridHTML(genre)}</div></section>
       <section class="wrap cta rv"><p>More on Instagram</p><a class="btn" href="${S.links[0].url}" target="_blank" rel="noopener">${esc(S.links[0].handle)} <span>&rarr;</span></a></section>`;
     },
 
@@ -162,6 +165,26 @@
     }
   };
 
+  let shown = PHOTOS;
+  function gridHTML(genre) {
+    shown = genre ? PHOTOS.filter(p => p.genre === genre) : PHOTOS;
+    return shown.map((p, i) => `<figure class="m-item rv" data-i="${i}">${img(p.src, p.title || "Photograph " + (i + 1))}${p.title ? `<figcaption>${esc(p.title)}</figcaption>` : ""}</figure>`).join("");
+  }
+
+  function switchGenre(slug) {
+    const grid = document.getElementById("masonry");
+    const g = GENRES.find(x => x.slug === slug);
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("on", p.dataset.genre === slug));
+    document.querySelector(".genre-lede").textContent = g ? g.blurb : "Street frames, light, and strangers passing through it.";
+    document.title = g ? `${g.name} photography — Rohan Jindal` : "Photography — Rohan Jindal";
+    grid.classList.add("fading");
+    setTimeout(() => {
+      grid.innerHTML = gridHTML(slug);
+      grid.classList.remove("fading");
+      bind();
+    }, reduce ? 0 : 280);
+  }
+
   function postRow(p, i) {
     return `<a class="post-row rv" style="--d:${i * .06}s" href="/blog/${p.slug}">
       <span class="pr-date">${fmtDate(p.date)}</span>
@@ -185,7 +208,12 @@
     }
     else if (a === "blog") html = pages.blog();
     else if (a === "book" && b !== undefined) html = pages.chapter(b);
-    else if (["photography", "book", "elsewhere"].includes(a)) html = pages[a]();
+    else if (a === "photography") {
+      html = pages.photography(b);
+      const g = GENRES.find(x => x.slug === b);
+      if (g) title = `${g.name} photography — Rohan Jindal`;
+    }
+    else if (["book", "elsewhere"].includes(a)) html = pages[a]();
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
   }
@@ -227,12 +255,12 @@
   const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img"), lbCount = lb.querySelector(".lb-count");
   let cur = 0;
   function showLB(i) {
-    cur = (i + PHOTOS.length) % PHOTOS.length;
+    cur = (i + shown.length) % shown.length;
     lbImg.classList.remove("ready");
     lbImg.onload = () => lbImg.classList.add("ready");
-    lbImg.src = u(PHOTOS[cur].src);
-    lbImg.alt = PHOTOS[cur].title || "";
-    lbCount.textContent = `${cur + 1} / ${PHOTOS.length}${PHOTOS[cur].title ? " — " + PHOTOS[cur].title : ""}`;
+    lbImg.src = u(shown[cur].src);
+    lbImg.alt = shown[cur].title || "";
+    lbCount.textContent = `${cur + 1} / ${shown.length}${shown[cur].title ? " — " + shown[cur].title : ""}`;
   }
   function openLB(i) { showLB(i); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.classList.add("lock"); }
   function closeLB() { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.body.classList.remove("lock"); }
@@ -257,6 +285,11 @@
     const href = a.getAttribute("href");
     if (!href || !href.startsWith("/") || href.startsWith("//") || a.target) return;
     e.preventDefault();
+    if (a.classList.contains("pill")) {
+      if (href !== location.pathname) history.pushState(null, "", href);
+      switchGenre(a.dataset.genre);
+      return;
+    }
     if (href !== location.pathname) history.pushState(null, "", href);
     go();
   });

@@ -80,17 +80,30 @@ const galleryFiles = fs.readdirSync(galleryDir).filter(f => IMAGE_EXT.test(f));
 let galleryCfg = { photos: [] };
 try { galleryCfg = YAML.parse(fs.readFileSync(path.join(ROOT, "content/gallery.yml"), "utf8")) || { photos: [] }; }
 catch (e) { fail(`content/gallery.yml is not valid (${e.message.split("\n")[0]})`); }
+const GENRES = [
+  { slug: "street", name: "Street", blurb: "Life as it passes: streets, stations and strangers." },
+  { slug: "portrait", name: "Portrait", blurb: "Faces, and the stories they carry." },
+  { slug: "concerts", name: "Concerts", blurb: "Stage light, smoke and the moment the crowd sings back." },
+  { slug: "events", name: "Events", blurb: "Gatherings, guests and exhibitions." },
+  { slug: "architecture", name: "Architecture", blurb: "Arches, stone, brick and the light that moves through them." },
+  { slug: "landscape", name: "Landscape", blurb: "Water, sky and the quiet hour of sunset." },
+  { slug: "abstract", name: "Abstract & Minimal", blurb: "Lines, shadows and empty space." }
+];
+const genreSlugs = new Set(GENRES.map(g => g.slug));
 const PHOTOS = [];
 const listed = new Set();
 for (const ph of galleryCfg.photos || []) {
   if (!ph || !ph.image) continue;
   const src = webPath(String(ph.image));
   if (!fs.existsSync(rel(src))) { console.warn(`gallery.yml: skipping missing photo ${src}`); continue; }
+  let genre = String(ph.genre || "").toLowerCase().trim();
+  if (genre && !genreSlugs.has(genre)) { console.warn(`gallery.yml: unknown genre "${genre}" for ${src}, showing it under All only`); genre = ""; }
   listed.add(path.basename(src));
-  PHOTOS.push({ src, title: String(ph.caption || "") });
+  PHOTOS.push({ src, title: String(ph.caption || ""), genre });
 }
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-for (const f of galleryFiles.filter(f => !listed.has(f)).sort(natural)) PHOTOS.push({ src: `/images/gallery/${f}`, title: "" });
+for (const f of galleryFiles.filter(f => !listed.has(f)).sort(natural)) PHOTOS.push({ src: `/images/gallery/${f}`, title: "", genre: "" });
+const USED_GENRES = GENRES.map(g => ({ ...g, count: PHOTOS.filter(p => p.genre === g.slug).length })).filter(g => g.count);
 
 if (errors.length) {
   console.error("\nBuild stopped. Fix these and push again:\n" + errors.map(e => "  - " + e).join("\n") + "\n");
@@ -112,7 +125,7 @@ for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), pat
 fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\n`);
 fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
 fs.writeFileSync(path.join(OUT, "content/posts.js"), `window.POSTS = ${JSON.stringify(POSTS)};\n`);
-fs.writeFileSync(path.join(OUT, "content/photos.js"), `window.PHOTOS = ${JSON.stringify(PHOTOS)};\n`);
+fs.writeFileSync(path.join(OUT, "content/photos.js"), `window.PHOTOS = ${JSON.stringify(PHOTOS)};\nwindow.GENRES = ${JSON.stringify(USED_GENRES)};\n`);
 if (fs.existsSync(path.join(ROOT, "admin"))) fs.cpSync(path.join(ROOT, "admin"), path.join(OUT, "admin"), { recursive: true });
 
 /* ---------- images: resize + compress ---------- */
@@ -206,8 +219,15 @@ for (const p of POSTS) add("/blog/" + p.slug, {
 });
 add("/photography", {
   title: "Photography — Rohan Jindal", desc: "Until color: street photography by Rohan Jindal.", image: PHOTOS[0] ? PHOTOS[0].src : SITE.hero,
-  html: `<h1>Until color</h1><p>Street frames, light, and strangers passing through it.</p>${PHOTOS.slice(0, 24).map((ph, i) => `<img src="${ph.src}" alt="${esc(ph.title || "Street photograph by Rohan Jindal " + (i + 1))}" loading="lazy">`).join("")}`
+  html: `<h1>Until color</h1><p>Street frames, light, and strangers passing through it.</p><ul>${USED_GENRES.map(g => `<li><a href="/photography/${g.slug}">${esc(g.name)}</a></li>`).join("")}</ul>${PHOTOS.slice(0, 24).map((ph, i) => `<img src="${ph.src}" alt="${esc(ph.title || "Photograph by Rohan Jindal " + (i + 1))}" loading="lazy">`).join("")}`
 });
+for (const g of USED_GENRES) {
+  const set = PHOTOS.filter(p => p.genre === g.slug);
+  add("/photography/" + g.slug, {
+    title: `${g.name} photography — Rohan Jindal`, desc: `${g.blurb} ${g.name} photography by Rohan Jindal.`, image: set[0].src,
+    html: `<h1>${esc(g.name)}</h1><p>${esc(g.blurb)}</p>${set.map((ph, i) => `<img src="${ph.src}" alt="${esc(ph.title || `${g.name} photograph by Rohan Jindal ${i + 1}`)}" loading="lazy">`).join("")}`
+  });
+}
 add("/book", {
   title: `${BOOK.title} — a book by Rohan Jindal`, desc: plain(BOOK.blurb.join(" ")).slice(0, 160), image: SITE.hero,
   html: `<h1>${esc(BOOK.title)}</h1>${BOOK.blurb.map(b => `<p>${esc(b)}</p>`).join("")}`
