@@ -312,7 +312,6 @@
       if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
     else if (["book", "about", "elsewhere"].includes(a)) html = pages[a]();
-    if (a === "about" && A) title = "About — Rohan Jindal";
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
   }
