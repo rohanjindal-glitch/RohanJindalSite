@@ -39,7 +39,7 @@
 
       <section class="wrap">
         <div class="sec-head rv"><h2>Recent writing</h2><a href="/blog" class="more">All posts <span>&rarr;</span></a></div>
-        <div class="post-list">${latest.map(postRow).join("")}</div>
+        <div class="post-list">${latest.map((p, i) => postRow(p, i)).join("")}</div>
       </section>
 
       <section class="wrap">
