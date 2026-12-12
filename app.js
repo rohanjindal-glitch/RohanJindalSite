@@ -176,7 +176,7 @@
     const g = GENRES.find(x => x.slug === slug);
     document.querySelectorAll(".pill").forEach(p => p.classList.toggle("on", p.dataset.genre === slug));
     document.querySelector(".genre-lede").textContent = g ? g.blurb : "Street frames, light, and strangers passing through it.";
-    document.title = g ? `${g.name} photography — Rohan Jindal` : "Photography — Rohan Jindal";
+    document.title = g ? `${g.label || g.name} photography — Rohan Jindal` : "Photography — Rohan Jindal";
     grid.classList.add("fading");
     setTimeout(() => {
       grid.innerHTML = gridHTML(slug);
@@ -211,7 +211,7 @@
     else if (a === "photography") {
       html = pages.photography(b);
       const g = GENRES.find(x => x.slug === b);
-      if (g) title = `${g.name} photography — Rohan Jindal`;
+      if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
     else if (["book", "elsewhere"].includes(a)) html = pages[a]();
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }

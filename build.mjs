@@ -83,7 +83,7 @@ catch (e) { fail(`content/gallery.yml is not valid (${e.message.split("\n")[0]})
 const GENRES = [
   { slug: "street", name: "Street", blurb: "Life as it passes: streets, stations and strangers." },
   { slug: "portrait", name: "Portrait", blurb: "Faces, and the stories they carry." },
-  { slug: "concerts", name: "Concerts", blurb: "Stage light, smoke and the moment the crowd sings back." },
+  { slug: "concerts", name: "Concerts", label: "Concert", blurb: "Stage light, smoke and the moment the crowd sings back." },
   { slug: "events", name: "Events", blurb: "Gatherings, guests and exhibitions." },
   { slug: "architecture", name: "Architecture", blurb: "Arches, stone, brick and the light that moves through them." },
   { slug: "landscape", name: "Landscape", blurb: "Water, sky and the quiet hour of sunset." },
@@ -224,7 +224,7 @@ add("/photography", {
 for (const g of USED_GENRES) {
   const set = PHOTOS.filter(p => p.genre === g.slug);
   add("/photography/" + g.slug, {
-    title: `${g.name} photography — Rohan Jindal`, desc: `${g.blurb} ${g.name} photography by Rohan Jindal.`, image: set[0].src,
+    title: `${g.label || g.name} photography — Rohan Jindal`, desc: `${g.blurb} ${g.label || g.name} photography by Rohan Jindal.`, image: set[0].src,
     html: `<h1>${esc(g.name)}</h1><p>${esc(g.blurb)}</p>${set.map((ph, i) => `<img src="${ph.src}" alt="${esc(ph.title || `${g.name} photograph by Rohan Jindal ${i + 1}`)}" loading="lazy">`).join("")}`
   });
 }
