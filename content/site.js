@@ -4,7 +4,7 @@ window.SITE = {
   tagline: "Wanderings & Wonderings",
   intro: "I write about the places that took my breath away and the lessons life taught me on the way. I photograph the streets in between.",
   about: [
-    "I'm Rohan, a writer and street photographer from Chandigarh. I took my first solo trip at sixteen and haven't stopped looking since.",
+    "I'm Rohan, a writer and photographer from Chandigarh. I wrote my first novel at sixteen, travel alone whenever I can, and photograph the strangers and moments that would otherwise be forgotten.",
     "This is where I keep it all: the diary entries, the photographs, and the book."
   ],
   hero: "/images/gallery/p5.webp",

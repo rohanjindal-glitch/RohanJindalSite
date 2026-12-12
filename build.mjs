@@ -105,6 +105,29 @@ for (const s of SERIES) {
 }
 const fullTitle = p => (p.series ? `${p.series}: ${p.title}` : p.title);
 
+// About page: content/about.md
+let ABOUT = null;
+{
+  const f = path.join(ROOT, "content/about.md");
+  if (fs.existsSync(f)) {
+    const src = fs.readFileSync(f, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+    const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    let fm = {};
+    if (!m) fail("about.md: missing the --- header block at the top");
+    else try { fm = YAML.parse(m[1]) || {}; } catch (e) { fail(`about.md: header is not valid (${e.message.split("\n")[0]})`); }
+    const photo = fm.photo ? webPath(String(fm.photo)) : "";
+    if (photo && !fs.existsSync(rel(photo))) fail(`about.md: photo not found: ${photo}`);
+    ABOUT = {
+      title: String(fm.title || "About"),
+      intro: String(fm.intro || ""),
+      photo,
+      quote: String(fm.quote || ""),
+      facts: (Array.isArray(fm.facts) ? fm.facts : []).filter(x => x && x.label && x.value).map(x => ({ label: String(x.label), value: String(x.value) })),
+      html: m ? marked.parse(m[2].trim()) : ""
+    };
+  }
+}
+
 const galleryDir = path.join(ROOT, "images/gallery");
 const galleryFiles = fs.readdirSync(galleryDir).filter(f => IMAGE_EXT.test(f));
 let galleryCfg = { photos: [] };
@@ -152,7 +175,7 @@ const fmtDate = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { da
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "content"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\n`);
+fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\nwindow.ABOUT = ${JSON.stringify(ABOUT)};\n`);
 fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
 fs.writeFileSync(path.join(OUT, "content/posts.js"),
   `window.POSTS = ${JSON.stringify(POSTS.map(({ file, ...p }) => p))};\n` +
@@ -273,6 +296,12 @@ add("/book", {
   title: `${plain(c.title)} — ${BOOK.title}`, desc: plain(c.body).slice(0, 155) + "…", image: SITE.hero,
   html: `<article><h1>${esc(c.title)}</h1>${mdBody(c.body)}</article>`
 }));
+if (ABOUT) add("/about", {
+  title: "About Rohan Jindal — writer, photographer and explorer",
+  desc: "Rohan Jindal is a writer and photographer from Chandigarh who wrote his first novel, It's Already Too Late, at sixteen. " + ABOUT.intro,
+  image: ABOUT.photo || SITE.hero,
+  html: `<h1>${esc(ABOUT.title)}</h1><p>${esc(ABOUT.intro)}</p><ul>${ABOUT.facts.map(x => `<li>${esc(x.label)}: ${esc(x.value)}</li>`).join("")}</ul>${ABOUT.html}${ABOUT.quote ? `<blockquote>${esc(ABOUT.quote)}</blockquote>` : ""}`
+});
 add("/elsewhere", {
   title: "Elsewhere — Rohan Jindal", desc: "Find Rohan Jindal on Instagram, LinkedIn and Linktree.", image: SITE.hero,
   html: `<h1>Find me out there</h1><ul>${SITE.links.filter(l => l.url).map(l => `<li><a href="${esc(l.url)}">${esc(l.label)} — ${esc(l.handle)}</a></li>`).join("")}</ul>`

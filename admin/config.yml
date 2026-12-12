@@ -71,3 +71,24 @@ collections:
                   - { label: Architecture, value: architecture }
                   - { label: Landscape, value: landscape }
                   - { label: "Abstract & Minimal", value: abstract }
+
+  - name: pages
+    label: Pages
+    files:
+      - name: about
+        label: About page
+        file: content/about.md
+        fields:
+          - { name: title, label: Heading, widget: string }
+          - { name: intro, label: "Intro line (under the heading)", widget: text }
+          - { name: photo, label: Photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
+          - { name: quote, label: "Highlighted quote (shown in the middle of the text)", widget: text, required: false }
+          - name: facts
+            label: Quick facts (beside the photo)
+            label_singular: Fact
+            widget: list
+            summary: "{{label}}: {{value}}"
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: value, label: Text, widget: string }
+          - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, quote] }

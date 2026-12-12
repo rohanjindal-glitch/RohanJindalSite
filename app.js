@@ -1,5 +1,5 @@
 (function () {
-  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, GENRES = window.GENRES || [], SERIES = window.SERIES || [], BOOK = window.BOOK;
+  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, GENRES = window.GENRES || [], SERIES = window.SERIES || [], BOOK = window.BOOK, A = window.ABOUT;
   const view = document.getElementById("view");
   const wipe = document.getElementById("wipe");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,7 +50,35 @@
       <section class="wrap about">
         <div class="rv"><p class="eyebrow">About</p></div>
         <div class="rv" style="--d:.1s">${S.about.map(a => `<p>${esc(a)}</p>`).join("")}
-          <a class="more" href="/elsewhere">Find me elsewhere <span>&rarr;</span></a></div>
+          <a class="more" href="${A ? "/about" : "/elsewhere"}">${A ? "More about me" : "Find me elsewhere"} <span>&rarr;</span></a></div>
+      </section>`;
+    },
+
+    about() {
+      if (!A) return pages.notfound();
+      // place the pull quote just before "This website is..." (or after the 5th paragraph)
+      const paras = A.html.split(/(?<=<\/p>)\s*/).filter(Boolean);
+      let at = paras.findIndex(p => /This website/i.test(p));
+      if (at < 0) at = Math.min(5, paras.length);
+      const quote = A.quote ? `<blockquote class="about-quote rv"><p>${esc(A.quote)}</p></blockquote>` : "";
+      const body = paras.slice(0, at).join("") + quote + paras.slice(at).join("");
+      return `
+      <section class="wrap page-head">
+        <p class="eyebrow rv">About</p>
+        <h1 class="rv" style="--d:.08s">${esc(A.title)}</h1>
+        <p class="lede rv" style="--d:.16s">${esc(A.intro)}</p>
+      </section>
+      <section class="wrap about-page">
+        <aside class="about-side">
+          ${A.photo ? `<figure class="about-photo rv">${img(A.photo, "Photograph by Rohan Jindal")}</figure>` : ""}
+          ${A.facts.length ? `<dl class="about-facts rv" style="--d:.1s">${A.facts.map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}</dl>` : ""}
+        </aside>
+        <div class="prose about-prose rv" style="--d:.12s">${body}</div>
+      </section>
+      <section class="wrap about-next">
+        <a class="link-card rv" href="/blog"><span class="eyebrow">Read</span><strong>The writing</strong><p>Travel diaries, small moments and the lessons in between.</p><span class="go">Open &rarr;</span></a>
+        <a class="link-card rv" style="--d:.08s" href="/photography"><span class="eyebrow">See</span><strong>The photographs</strong><p>Streets, stages, strangers and quiet light.</p><span class="go">Open &rarr;</span></a>
+        <a class="link-card rv" style="--d:.16s" href="/book"><span class="eyebrow">The book</span><strong>It's Already Too Late</strong><p>The novel I wrote at sixteen.</p><span class="go">Open &rarr;</span></a>
       </section>`;
     },
 
@@ -259,7 +287,7 @@
   }
 
   /* ---------- router ---------- */
-  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", elsewhere: "Elsewhere" };
+  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", about: "About", elsewhere: "Elsewhere" };
 
   function route() {
     const [a, b] = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean);
@@ -283,7 +311,8 @@
       const g = GENRES.find(x => x.slug === b);
       if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
-    else if (["book", "elsewhere"].includes(a)) html = pages[a]();
+    else if (["book", "about", "elsewhere"].includes(a)) html = pages[a]();
+    if (a === "about" && A) title = "About — Rohan Jindal";
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
   }
