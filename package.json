@@ -1,0 +1,19 @@
+{
+  "name": "rohanjindal-site",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "marked": "^18.4.1",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  }
+}

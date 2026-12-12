@@ -1,0 +1,60 @@
+# Admin panel at https://www.rohanjindal.in/admin
+# Every "Publish" commits to GitHub, and Vercel puts it live in about a minute.
+backend:
+  name: github
+  repo: rohanjindal-glitch/RohanJindalSite
+  branch: main
+  commit_messages:
+    create: "Add {{collection}}: {{slug}}"
+    update: "Update {{collection}}: {{slug}}"
+    delete: "Delete {{collection}}: {{slug}}"
+    uploadMedia: "Upload {{path}}"
+    deleteMedia: "Delete {{path}}"
+
+site_url: https://www.rohanjindal.in
+display_url: https://www.rohanjindal.in
+media_folder: images/posts
+public_folder: /images/posts
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: posts
+    label: Blog posts
+    label_singular: Blog post
+    folder: content/posts
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{title}}  ·  {{date}}"
+    sortable_fields: [date, title]
+    preview_path: "blog/{{slug}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false }
+      - { name: series, label: Series, widget: string, default: "Straight Up From My Diary", required: false }
+      - { name: excerpt, label: "Teaser (one line shown in the post list and link previews)", widget: text, required: false }
+      - { name: cover, label: Cover photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
+      - { name: draft, label: "Draft (hide from the site)", widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list] }
+
+  - name: photography
+    label: Photography
+    files:
+      - name: gallery
+        label: Gallery (photos, order and captions)
+        file: content/gallery.yml
+        fields:
+          - name: photos
+            label: Photos
+            label_singular: Photo
+            widget: list
+            summary: "{{caption}}"
+            add_to_top: true
+            fields:
+              - { name: image, label: Photo, widget: image, media_folder: /images/gallery, public_folder: /images/gallery }
+              - { name: caption, label: Caption, widget: string, required: false }

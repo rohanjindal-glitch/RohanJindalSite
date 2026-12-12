@@ -201,3 +201,12 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .rv{opacity:1;transform:none}
 }
+
+/* rich text from the editor */
+.prose a{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.prose blockquote{border-left:2px solid var(--accent);padding-left:1.2rem;margin:2rem 0;font-style:italic;color:var(--muted)}
+.prose ul,.prose ol{margin:0 0 1.35rem 1.4rem}
+.prose li{margin-bottom:.4rem}
+.prose img{max-width:100%;margin:2.5rem auto}
+.prose hr{border:0;border-top:1px solid var(--line);margin:3rem 0}
+.prose h3{font-family:var(--serif);font-weight:400;font-size:1.6rem;margin:2.4rem 0 1rem}

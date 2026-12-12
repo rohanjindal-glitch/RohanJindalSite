@@ -1,0 +1,263 @@
+// Builds the site into dist/. Vercel runs this on every push (npm run build).
+// - one Markdown file per post in content/posts/ -> a page per post
+// - every photo in images/gallery/ appears in the gallery (order/captions from content/gallery.yml)
+// - all images are resized and compressed
+// - an Instagram story image per post at /stories/<slug>.jpg
+// - sitemap.xml, robots.txt
+// If something is wrong with the content, the build stops with a clear message and the live site is left untouched.
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import YAML from "yaml";
+import { marked } from "marked";
+import sharp from "sharp";
+import satori from "satori";
+import { Resvg } from "@resvg/resvg-js";
+
+const require = createRequire(import.meta.url);
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(ROOT, "dist");
+const BASE = "https://www.rohanjindal.in";
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
+const MAX_WIDTH = 2000;
+
+const errors = [];
+const fail = msg => errors.push(msg);
+const rel = p => path.join(ROOT, p.replace(/^\//, ""));
+const webPath = p => "/" + p.replace(/^\//, "");
+
+/* ---------- content ---------- */
+const ctx = { window: {} };
+vm.createContext(ctx);
+for (const f of ["site", "book"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "content", f + ".js"), "utf8"), ctx, { filename: f + ".js" });
+const { SITE, BOOK } = ctx.window;
+SITE.hero = webPath(SITE.hero);
+
+function toDate(v) {
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  const s = String(v ?? "").trim().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s)) ? s : null;
+}
+
+const POSTS = [];
+for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => f.endsWith(".md"))) {
+  const slug = file.replace(/\.md$/, "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const src = fs.readFileSync(path.join(ROOT, "content/posts", file), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) { fail(`${file}: missing the --- header block at the top`); continue; }
+  let fm;
+  try { fm = YAML.parse(m[1]) || {}; } catch (e) { fail(`${file}: header is not valid (${e.message.split("\n")[0]})`); continue; }
+  if (fm.draft) continue;
+  if (!slug) fail(`${file}: file name needs at least one letter or number`);
+  if (POSTS.some(p => p.slug === slug)) fail(`${file}: another post already uses the address /blog/${slug}`);
+  if (!fm.title) fail(`${file}: missing title`);
+  const date = toDate(fm.date);
+  if (!date) fail(`${file}: date must look like 2026-12-11`);
+  const body = m[2].trim();
+  if (!body) fail(`${file}: the post has no text`);
+  const cover = fm.cover ? webPath(String(fm.cover)) : "";
+  if (cover && !fs.existsSync(rel(cover))) fail(`${file}: cover image not found: ${cover}`);
+  const words = body.split(/\s+/).length;
+  const firstPara = body.split(/\n\s*\n/).find(p => !p.startsWith("#")) || "";
+  POSTS.push({
+    slug,
+    title: String(fm.title || ""),
+    date,
+    series: String(fm.series || "Straight Up From My Diary"),
+    cover,
+    excerpt: String(fm.excerpt || firstPara.replace(/[*_#>`]/g, "").slice(0, 160)),
+    minutes: Math.max(1, Math.round(words / 200)),
+    html: marked.parse(body)
+  });
+}
+POSTS.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.slug.localeCompare(a.slug));
+if (!POSTS.length) fail("no published posts found in content/posts");
+
+const galleryDir = path.join(ROOT, "images/gallery");
+const galleryFiles = fs.readdirSync(galleryDir).filter(f => IMAGE_EXT.test(f));
+let galleryCfg = { photos: [] };
+try { galleryCfg = YAML.parse(fs.readFileSync(path.join(ROOT, "content/gallery.yml"), "utf8")) || { photos: [] }; }
+catch (e) { fail(`content/gallery.yml is not valid (${e.message.split("\n")[0]})`); }
+const PHOTOS = [];
+const listed = new Set();
+for (const ph of galleryCfg.photos || []) {
+  if (!ph || !ph.image) continue;
+  const src = webPath(String(ph.image));
+  if (!fs.existsSync(rel(src))) { console.warn(`gallery.yml: skipping missing photo ${src}`); continue; }
+  listed.add(path.basename(src));
+  PHOTOS.push({ src, title: String(ph.caption || "") });
+}
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+for (const f of galleryFiles.filter(f => !listed.has(f)).sort(natural)) PHOTOS.push({ src: `/images/gallery/${f}`, title: "" });
+
+if (errors.length) {
+  console.error("\nBuild stopped. Fix these and push again:\n" + errors.map(e => "  - " + e).join("\n") + "\n");
+  process.exit(1);
+}
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inline = s => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");
+const plain = s => String(s).replace(/\*(.+?)\*/g, "$1");
+const abs = s => (/^https?:/.test(s) ? s : BASE + webPath(s));
+const mdBody = t => t.split(/\n\s*\n/).map(p => p.trim()).map(p => p.startsWith("## ") ? `<h2>${inline(p.slice(3))}</h2>` : `<p>${inline(p)}</p>`).join("\n");
+const fmtDate = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/* ---------- output: static files ---------- */
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, "content"), { recursive: true });
+for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\n`);
+fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
+fs.writeFileSync(path.join(OUT, "content/posts.js"), `window.POSTS = ${JSON.stringify(POSTS)};\n`);
+fs.writeFileSync(path.join(OUT, "content/photos.js"), `window.PHOTOS = ${JSON.stringify(PHOTOS)};\n`);
+if (fs.existsSync(path.join(ROOT, "admin"))) fs.cpSync(path.join(ROOT, "admin"), path.join(OUT, "admin"), { recursive: true });
+
+/* ---------- images: resize + compress ---------- */
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]);
+}
+let before = 0, after = 0;
+const imageFiles = walk(path.join(ROOT, "images"));
+async function compress(file) {
+  const out = path.join(OUT, path.relative(ROOT, file));
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const orig = fs.statSync(file).size;
+  before += orig;
+  if (!/\.(jpe?g|png|webp)$/i.test(file)) { fs.copyFileSync(file, out); after += orig; return; }
+  try {
+    let img = sharp(file).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true });
+    if (/\.jpe?g$/i.test(file)) img = img.jpeg({ quality: 80, mozjpeg: true });
+    else if (/\.png$/i.test(file)) img = img.png({ compressionLevel: 9, palette: true });
+    else img = img.webp({ quality: 80 });
+    const buf = await img.toBuffer();
+    const use = buf.length < orig ? buf : fs.readFileSync(file);
+    fs.writeFileSync(out, use);
+    after += use.length;
+  } catch (e) {
+    console.warn(`could not compress ${path.relative(ROOT, file)}: ${e.message}`);
+    fs.copyFileSync(file, out); after += orig;
+  }
+}
+for (let i = 0; i < imageFiles.length; i += 8) await Promise.all(imageFiles.slice(i, i + 8).map(compress));
+
+/* ---------- Instagram story images ---------- */
+const font = f => fs.readFileSync(require.resolve(f));
+const FONTS = [
+  { name: "Cormorant", data: font("@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-normal.woff"), weight: 300, style: "normal" },
+  { name: "Cormorant", data: font("@fontsource/cormorant-garamond/files/cormorant-garamond-latin-300-italic.woff"), weight: 300, style: "italic" },
+  { name: "Inter", data: font("@fontsource/inter/files/inter-latin-400-normal.woff"), weight: 400, style: "normal" }
+];
+const h = (type, style, children) => ({ type, props: { style, children } });
+const clip = (s, n) => (s.length > n ? s.slice(0, s.lastIndexOf(" ", n)).replace(/[,;:]$/, "") + "…" : s);
+
+async function storyImage(post) {
+  const photo = await sharp(rel(post.cover || SITE.hero)).rotate().resize(720, 900, { fit: "cover", position: "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
+  const title = plain(post.title);
+  const size = title.length <= 34 ? 112 : title.length <= 56 ? 96 : 82;
+  const label = { fontFamily: "Inter", fontSize: 24, letterSpacing: 7 };
+  const tree = h("div", { width: 1080, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: "#fafafa", color: "#0b0b0b" }, [
+    h("div", { position: "absolute", top: 180, left: 110, right: 110, display: "flex", justifyContent: "space-between", ...label }, [
+      h("div", { display: "flex" }, [h("span", {}, "ROHAN JINDAL"), h("span", { color: "#ff4d1a" }, ".")]),
+      h("span", { color: "#6b6b6b" }, "DIARY")
+    ]),
+    { type: "img", props: { src: `data:image/jpeg;base64,${photo.toString("base64")}`, width: 360, height: 450, style: { position: "absolute", top: 300, left: 110, width: 360, height: 450 } } },
+    h("div", { position: "absolute", top: 850, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
+      h("div", { ...label, color: "#ff4d1a", marginBottom: 36 }, "NEW ON THE BLOG"),
+      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 1.02, marginBottom: 44 }, title),
+      h("div", { fontFamily: "Cormorant", fontStyle: "italic", fontWeight: 300, fontSize: 40, lineHeight: 1.4, color: "#6b6b6b", width: 760 }, clip(plain(post.excerpt), 130))
+    ]),
+    h("div", { position: "absolute", left: 110, right: 110, bottom: 330, height: 1, background: "#e6e6e6" }, []),
+    h("div", { position: "absolute", left: 110, bottom: 262, ...label, color: "#6b6b6b" }, "ROHANJINDAL.IN  ·  READ BELOW ↓")
+  ]);
+  const svg = await satori(tree, { width: 1080, height: 1920, fonts: FONTS });
+  const png = new Resvg(svg, { fitTo: { mode: "width", value: 1080 } }).render().asPng();
+  return sharp(png).jpeg({ quality: 90 }).toBuffer();
+}
+fs.mkdirSync(path.join(OUT, "stories"), { recursive: true });
+for (const p of POSTS) fs.writeFileSync(path.join(OUT, "stories", p.slug + ".jpg"), await storyImage(p));
+fs.writeFileSync(path.join(OUT, "stories/index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Story images</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#fafafa;color:#0b0b0b}h1{font-weight:500;font-size:20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}a{color:inherit}img{width:100%;display:block;border:1px solid #e6e6e6}p{margin:8px 0 2px}small{color:#6b6b6b;word-break:break-all}</style></head>
+<body><h1>Instagram story images</h1><p>Open one on your phone, press and hold to save, then add a Link sticker with the post address shown under it.</p><div class="g">
+${POSTS.map(p => `<div><a href="/stories/${p.slug}.jpg" download><img src="/stories/${p.slug}.jpg" alt="${esc(p.title)}" loading="lazy"></a><p>${esc(p.title)}</p><small>${BASE}/blog/${p.slug}</small></div>`).join("\n")}
+</div></body></html>`);
+
+/* ---------- pages ---------- */
+const DEFAULT_DESC = "Rohan Jindal — writer and street photographer from Chandigarh. Travel diaries, life lessons, photography and the book It's Already Too Late.";
+const template = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const pages = [];
+const add = (route, o) => pages.push({ route, ...o });
+
+add("/", {
+  title: "Rohan Jindal — Writer & Street Photographer", desc: DEFAULT_DESC, image: SITE.hero,
+  html: `<h1>${esc(SITE.name)}</h1><p>${esc(SITE.intro)}</p><h2>Recent writing</h2><ul>${POSTS.slice(0, 5).map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join("")}</ul>`
+});
+add("/blog", {
+  title: "Writing — Rohan Jindal",
+  desc: "Straight up from my diary: travel stories, life lessons and the small moments that stay, by Rohan Jindal.", image: SITE.hero,
+  html: `<h1>Straight up from my diary</h1><ul>${POSTS.map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a> — ${esc(p.excerpt)}</li>`).join("")}</ul>`
+});
+for (const p of POSTS) add("/blog/" + p.slug, {
+  title: `${plain(p.title)} — Rohan Jindal`, desc: plain(p.excerpt), image: p.cover || SITE.hero,
+  type: "article", date: p.date, headline: plain(p.title),
+  html: `<article><h1>${esc(p.title)}</h1><p>${esc(p.series)} · ${fmtDate(p.date)} · by Rohan Jindal</p>${p.cover ? `<img src="${p.cover}" alt="${esc(p.title)}">` : ""}\n${p.html}</article>`
+});
+add("/photography", {
+  title: "Photography — Rohan Jindal", desc: "Until color: street photography by Rohan Jindal.", image: PHOTOS[0] ? PHOTOS[0].src : SITE.hero,
+  html: `<h1>Until color</h1><p>Street frames, light, and strangers passing through it.</p>${PHOTOS.slice(0, 24).map((ph, i) => `<img src="${ph.src}" alt="${esc(ph.title || "Street photograph by Rohan Jindal " + (i + 1))}" loading="lazy">`).join("")}`
+});
+add("/book", {
+  title: `${BOOK.title} — a book by Rohan Jindal`, desc: plain(BOOK.blurb.join(" ")).slice(0, 160), image: SITE.hero,
+  html: `<h1>${esc(BOOK.title)}</h1>${BOOK.blurb.map(b => `<p>${esc(b)}</p>`).join("")}`
+});
+(BOOK.chapters || []).forEach((c, i) => add("/book/" + i, {
+  title: `${plain(c.title)} — ${BOOK.title}`, desc: plain(c.body).slice(0, 155) + "…", image: SITE.hero,
+  html: `<article><h1>${esc(c.title)}</h1>${mdBody(c.body)}</article>`
+}));
+add("/elsewhere", {
+  title: "Elsewhere — Rohan Jindal", desc: "Find Rohan Jindal on Instagram, LinkedIn and Linktree.", image: SITE.hero,
+  html: `<h1>Find me out there</h1><ul>${SITE.links.filter(l => l.url).map(l => `<li><a href="${esc(l.url)}">${esc(l.label)} — ${esc(l.handle)}</a></li>`).join("")}</ul>`
+});
+
+function headFor(pg) {
+  const url = BASE + (pg.route === "/" ? "/" : pg.route);
+  const img = abs(pg.image);
+  const ld = pg.type === "article"
+    ? { "@context": "https://schema.org", "@type": "BlogPosting", headline: pg.headline, description: pg.desc, image: img, datePublished: pg.date, author: { "@type": "Person", name: "Rohan Jindal", url: BASE + "/" }, mainEntityOfPage: url }
+    : { "@context": "https://schema.org", "@type": "Person", name: "Rohan Jindal", url: BASE + "/", sameAs: SITE.links.filter(l => l.url).map(l => l.url) };
+  return [
+    `<title>${esc(pg.title)}</title>`,
+    `<meta name="description" content="${esc(pg.desc)}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:site_name" content="Rohan Jindal">`,
+    `<meta property="og:type" content="${pg.type || "website"}">`,
+    `<meta property="og:title" content="${esc(pg.headline || pg.title)}">`,
+    `<meta property="og:description" content="${esc(pg.desc)}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${img}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`
+  ].join("\n");
+}
+const render = pg => template
+  .replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, headFor(pg))
+  .replace(/<main id="view" tabindex="-1"><\/main>/, `<main id="view" tabindex="-1">\n${pg.html}\n</main>`);
+
+for (const pg of pages) {
+  const file = path.join(OUT, pg.route === "/" ? "index.html" : pg.route.slice(1) + ".html");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, render(pg));
+}
+fs.writeFileSync(path.join(OUT, "404.html"), render({ route: "/404", title: "Not found — Rohan Jindal", desc: DEFAULT_DESC, image: SITE.hero, html: "<h1>Nothing here.</h1>" }).replace(/<link rel="canonical"[^>]*>\n/, ""));
+
+const today = new Date().toISOString().slice(0, 10);
+fs.writeFileSync(path.join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  pages.map(pg => `  <url><loc>${BASE}${pg.route === "/" ? "/" : pg.route}</loc><lastmod>${pg.date || today}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /stories\n\nSitemap: ${BASE}/sitemap.xml\n`);
+
+const mb = n => (n / 1048576).toFixed(1) + " MB";
+console.log(`Built ${pages.length} pages, ${POSTS.length} posts, ${PHOTOS.length} gallery photos, ${POSTS.length} story images.`);
+console.log(`Images: ${mb(before)} -> ${mb(after)}`);

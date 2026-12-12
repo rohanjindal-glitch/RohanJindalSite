@@ -7,7 +7,7 @@ window.SITE = {
     "I'm Rohan, a writer and street photographer from Chandigarh. I took my first solo trip at sixteen and haven't stopped looking since.",
     "This is where I keep it all: the diary entries, the photographs, and the book."
   ],
-  hero: "images/p5.webp",
+  hero: "/images/gallery/p5.webp",
   links: [
     { label: "Instagram", handle: "@rohn.photo", url: "https://www.instagram.com/rohn.photo/", note: "Street frames, travel, and the occasional story. Until color." },
     { label: "LinkedIn", handle: "Rohan Jindal", url: "", note: "Work, projects and professional updates." },

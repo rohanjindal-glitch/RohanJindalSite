@@ -7,7 +7,6 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const inline = s => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");
-  const readMins = t => Math.max(1, Math.round(t.split(/\s+/).length / 200));
 
   function renderBody(text) {
     return text.split(/\n\s*\n/).map(p => {
@@ -73,11 +72,11 @@
       <article class="post">
         <header class="wrap-narrow post-head">
           <a href="/blog" class="back rv">&larr; All writing</a>
-          <p class="eyebrow rv">${esc(p.series)} &middot; ${fmtDate(p.date)} &middot; ${readMins(p.body)} min read</p>
+          <p class="eyebrow rv">${esc(p.series)} &middot; ${fmtDate(p.date)} &middot; ${p.minutes} min read</p>
           <h1 class="rv" style="--d:.08s">${esc(p.title)}</h1>
         </header>
         ${p.cover ? `<figure class="post-cover rv" style="--d:.16s">${img(p.cover, p.title)}</figure>` : ""}
-        <div class="wrap-narrow prose">${renderBody(p.body)}</div>
+        <div class="wrap-narrow prose">${p.html}</div>
         <footer class="wrap-narrow post-foot">
           <p class="eyebrow">Next</p>
           <a class="next-link" href="/blog/${next.slug}">${esc(next.title)} <span>&rarr;</span></a>
