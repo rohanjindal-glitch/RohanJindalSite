@@ -17,7 +17,8 @@
     }).join("");
   }
 
-  const img = (src, alt = "") => `<img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  const u = s => (/^(https?:)?\//.test(s) ? s : "/" + s);
+  const img = (src, alt = "") => `<img src="${u(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
   /* ---------- pages ---------- */
   const pages = {
@@ -26,31 +27,31 @@
       const strip = PHOTOS.slice(0, 6);
       return `
       <section class="hero">
-        <div class="hero-img" style="background-image:url('${S.hero}')"></div>
+        <div class="hero-img" style="background-image:url('${u(S.hero)}')"></div>
         <div class="hero-shade"></div>
         <div class="hero-text">
           <p class="eyebrow rv">${esc(S.tagline)}</p>
           <h1 class="rv" style="--d:.1s">${esc(S.name)}</h1>
           <p class="lede rv" style="--d:.2s">${esc(S.intro)}</p>
-          <a class="btn rv" style="--d:.3s" href="#/photography">View photography <span>&rarr;</span></a>
+          <a class="btn rv" style="--d:.3s" href="/photography">View photography <span>&rarr;</span></a>
         </div>
         <div class="scroll-cue">Scroll</div>
       </section>
 
       <section class="wrap">
-        <div class="sec-head rv"><h2>Recent writing</h2><a href="#/blog" class="more">All posts <span>&rarr;</span></a></div>
+        <div class="sec-head rv"><h2>Recent writing</h2><a href="/blog" class="more">All posts <span>&rarr;</span></a></div>
         <div class="post-list">${latest.map(postRow).join("")}</div>
       </section>
 
       <section class="wrap">
-        <div class="sec-head rv"><h2>Frames</h2><a href="#/photography" class="more">Gallery <span>&rarr;</span></a></div>
-        <div class="strip">${strip.map((p, i) => `<a href="#/photography" class="strip-item rv" style="--d:${i * .06}s">${img(p.src, p.title)}</a>`).join("")}</div>
+        <div class="sec-head rv"><h2>Frames</h2><a href="/photography" class="more">Gallery <span>&rarr;</span></a></div>
+        <div class="strip">${strip.map((p, i) => `<a href="/photography" class="strip-item rv" style="--d:${i * .06}s">${img(p.src, p.title)}</a>`).join("")}</div>
       </section>
 
       <section class="wrap about">
         <div class="rv"><p class="eyebrow">About</p></div>
         <div class="rv" style="--d:.1s">${S.about.map(a => `<p>${esc(a)}</p>`).join("")}
-          <a class="more" href="#/elsewhere">Find me elsewhere <span>&rarr;</span></a></div>
+          <a class="more" href="/elsewhere">Find me elsewhere <span>&rarr;</span></a></div>
       </section>`;
     },
 
@@ -71,7 +72,7 @@
       return `
       <article class="post">
         <header class="wrap-narrow post-head">
-          <a href="#/blog" class="back rv">&larr; All writing</a>
+          <a href="/blog" class="back rv">&larr; All writing</a>
           <p class="eyebrow rv">${esc(p.series)} &middot; ${fmtDate(p.date)} &middot; ${readMins(p.body)} min read</p>
           <h1 class="rv" style="--d:.08s">${esc(p.title)}</h1>
         </header>
@@ -79,7 +80,7 @@
         <div class="wrap-narrow prose">${renderBody(p.body)}</div>
         <footer class="wrap-narrow post-foot">
           <p class="eyebrow">Next</p>
-          <a class="next-link" href="#/blog/${next.slug}">${esc(next.title)} <span>&rarr;</span></a>
+          <a class="next-link" href="/blog/${next.slug}">${esc(next.title)} <span>&rarr;</span></a>
         </footer>
       </article>`;
     },
@@ -113,7 +114,7 @@
       </section>
       <section class="wrap-narrow">
         <div class="sec-head rv"><h2>Read</h2></div>
-        ${ch.length ? ch.map((c, i) => `<a class="chapter rv" href="#/book/${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="ct">${esc(c.title)}</span><span class="arr">&rarr;</span></a>`).join("")
+        ${ch.length ? ch.map((c, i) => `<a class="chapter rv" href="/book/${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="ct">${esc(c.title)}</span><span class="arr">&rarr;</span></a>`).join("")
           : `<p class="muted rv">Excerpts and chapters are on their way.</p>`}
       </section>`;
     },
@@ -125,14 +126,14 @@
       return `
       <article class="post">
         <header class="wrap-narrow post-head">
-          <a href="#/book" class="back rv">&larr; ${esc(BOOK.title)}</a>
+          <a href="/book" class="back rv">&larr; ${esc(BOOK.title)}</a>
           <p class="eyebrow rv">Chapter ${+i + 1}</p>
           <h1 class="rv" style="--d:.08s">${esc(c.title)}</h1>
         </header>
         <div class="wrap-narrow prose">${renderBody(c.body)}</div>
         <footer class="wrap-narrow post-foot pager">
-          ${prev ? `<a href="#/book/${i - 1}">&larr; ${esc(prev.title)}</a>` : "<span></span>"}
-          ${next ? `<a href="#/book/${+i + 1}">${esc(next.title)} &rarr;</a>` : ""}
+          ${prev ? `<a href="/book/${i - 1}">&larr; ${esc(prev.title)}</a>` : "<span></span>"}
+          ${next ? `<a href="/book/${+i + 1}">${esc(next.title)} &rarr;</a>` : ""}
         </footer>
       </article>`;
     },
@@ -158,12 +159,12 @@
     },
 
     notfound() {
-      return `<section class="wrap page-head"><p class="eyebrow">404</p><h1>Nothing here.</h1><a class="btn" href="#/">Back home <span>&rarr;</span></a></section>`;
+      return `<section class="wrap page-head"><p class="eyebrow">404</p><h1>Nothing here.</h1><a class="btn" href="/">Back home <span>&rarr;</span></a></section>`;
     }
   };
 
   function postRow(p, i) {
-    return `<a class="post-row rv" style="--d:${i * .06}s" href="#/blog/${p.slug}">
+    return `<a class="post-row rv" style="--d:${i * .06}s" href="/blog/${p.slug}">
       <span class="pr-date">${fmtDate(p.date)}</span>
       <span class="pr-main"><strong>${esc(p.title)}</strong><em>${esc(p.excerpt)}</em></span>
       <span class="pr-arrow">&rarr;</span>
@@ -172,28 +173,33 @@
   }
 
   /* ---------- router ---------- */
+  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", elsewhere: "Elsewhere" };
+
   function route() {
-    const h = (location.hash || "#/").replace(/^#\/?/, "").split("/");
-    const [a, b] = h;
-    let html, key = a || "home";
+    const [a, b] = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean);
+    let html, key = a || "home", title = TITLES[a] ? `${TITLES[a]} — Rohan Jindal` : "Rohan Jindal — Writer & Street Photographer";
     if (!a) html = pages.home();
-    else if (a === "blog" && b) { html = pages.post(b); key = "blog"; }
+    else if (a === "blog" && b) {
+      const p = POSTS.find(x => x.slug === b);
+      html = pages.post(b);
+      if (p) title = `${p.title} — Rohan Jindal`;
+    }
     else if (a === "blog") html = pages.blog();
-    else if (a === "book" && b !== undefined) { html = pages.chapter(b); key = "book"; }
-    else if (pages[a]) html = pages[a]();
-    else html = pages.notfound();
-    return { html, key };
+    else if (a === "book" && b !== undefined) html = pages.chapter(b);
+    else if (["photography", "book", "elsewhere"].includes(a)) html = pages[a]();
+    else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
+    return { html, key, title };
   }
 
   let first = true;
   function go() {
-    const { html, key } = route();
+    const { html, key, title } = route();
     const swap = () => {
       view.innerHTML = html;
       window.scrollTo({ top: 0, behavior: "instant" });
       document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === key));
       document.body.dataset.page = key;
-      document.title = (key === "home" ? "" : key[0].toUpperCase() + key.slice(1) + " · ") + "Rohan Jindal";
+      document.title = title;
       bind();
     };
     if (first || reduce) { first = false; swap(); return; }
@@ -225,7 +231,7 @@
     cur = (i + PHOTOS.length) % PHOTOS.length;
     lbImg.classList.remove("ready");
     lbImg.onload = () => lbImg.classList.add("ready");
-    lbImg.src = PHOTOS[cur].src;
+    lbImg.src = u(PHOTOS[cur].src);
     lbImg.alt = PHOTOS[cur].title || "";
     lbCount.textContent = `${cur + 1} / ${PHOTOS.length}${PHOTOS[cur].title ? " — " + PHOTOS[cur].title : ""}`;
   }
@@ -245,7 +251,17 @@
   /* ---------- boot ---------- */
   document.getElementById("year").textContent = new Date().getFullYear();
   document.getElementById("footLinks").innerHTML = S.links.filter(l => l.url).map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
-  addEventListener("hashchange", go);
+  if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1) || "/");
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute("href");
+    if (!href || !href.startsWith("/") || href.startsWith("//") || a.target) return;
+    e.preventDefault();
+    if (href !== location.pathname) history.pushState(null, "", href);
+    go();
+  });
+  addEventListener("popstate", go);
   go();
   heroScroll();
   setTimeout(() => document.getElementById("curtain").classList.add("done"), reduce ? 0 : 1100);
