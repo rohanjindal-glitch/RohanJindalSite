@@ -1,7 +1,8 @@
 ---
-title: "Beyond Azure Horizons: Mumbai, Part 1"
+title: "Mumbai, Part 1"
 date: 2026-03-18
-series: Straight Up From My Diary
+part: 1
+series: Beyond Azure Horizons
 excerpt: On 29th September 2023, I went to Mumbai. It was my first solo trip. At just 16 years old.
 cover: /images/gallery/p1.webp
 ---

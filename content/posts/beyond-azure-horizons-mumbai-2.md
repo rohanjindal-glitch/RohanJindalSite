@@ -1,7 +1,8 @@
 ---
-title: "Beyond Azure Horizons: Mumbai, Part 2"
+title: "Mumbai, Part 2"
 date: 2026-03-18
-series: Straight Up From My Diary
+part: 2
+series: Beyond Azure Horizons
 excerpt: The journey that started from Chandigarh finally became real on 29th September 2023.
 cover: /images/gallery/p1.webp
 ---

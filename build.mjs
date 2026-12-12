@@ -61,11 +61,18 @@ for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => 
   if (cover && !fs.existsSync(rel(cover))) fail(`${file}: cover image not found: ${cover}`);
   const words = body.split(/\s+/).length;
   const firstPara = body.split(/\n\s*\n/).find(p => !p.startsWith("#")) || "";
+  const series = String(fm.series || "").trim();
+  const part = fm.part === undefined || fm.part === null || fm.part === "" ? null : Number(fm.part);
+  if (part !== null && !(Number.isInteger(part) && part > 0)) fail(`${file}: part must be a whole number like 1, 2, 3`);
+  if (part !== null && !series) fail(`${file}: has a part number but no series name`);
   POSTS.push({
+    file,
     slug,
     title: String(fm.title || ""),
     date,
-    series: String(fm.series || "Straight Up From My Diary"),
+    series,
+    seriesSlug: series ? series.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "",
+    part,
     cover,
     excerpt: String(fm.excerpt || firstPara.replace(/[*_#>`]/g, "").slice(0, 160)),
     minutes: Math.max(1, Math.round(words / 200)),
@@ -74,6 +81,29 @@ for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => 
 }
 POSTS.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.slug.localeCompare(a.slug));
 if (!POSTS.length) fail("no published posts found in content/posts");
+
+// Series: posts sharing a series name, read in part order (then oldest first)
+const SERIES = [];
+for (const p of POSTS) {
+  if (!p.series) continue;
+  let s = SERIES.find(x => x.slug === p.seriesSlug);
+  if (!s) SERIES.push(s = { slug: p.seriesSlug, name: p.series, posts: [] });
+  else if (s.name !== p.series) fail(`${p.file}: series is written "${p.series}" but another part writes it "${s.name}" — use the same spelling`);
+  s.posts.push(p);
+}
+for (const s of SERIES) {
+  s.posts.sort((a, b) => (a.part ?? 1e9) - (b.part ?? 1e9) || a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug));
+  const seen = new Map();
+  for (const p of s.posts) {
+    if (p.part !== null && seen.has(p.part)) fail(`${p.file}: "${s.name}" already has a part ${p.part} (${seen.get(p.part)})`);
+    if (p.part !== null) seen.set(p.part, p.file);
+  }
+  s.posts.forEach((p, i) => { p.part = i + 1; p.of = s.posts.length; });
+  s.latest = s.posts.reduce((m, p) => (p.date > m ? p.date : m), "");
+  s.cover = (s.posts.find(p => p.cover) || {}).cover || "";
+  s.excerpt = s.posts[0].excerpt;
+}
+const fullTitle = p => (p.series ? `${p.series}: ${p.title}` : p.title);
 
 const galleryDir = path.join(ROOT, "images/gallery");
 const galleryFiles = fs.readdirSync(galleryDir).filter(f => IMAGE_EXT.test(f));
@@ -124,7 +154,9 @@ fs.mkdirSync(path.join(OUT, "content"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\n`);
 fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
-fs.writeFileSync(path.join(OUT, "content/posts.js"), `window.POSTS = ${JSON.stringify(POSTS)};\n`);
+fs.writeFileSync(path.join(OUT, "content/posts.js"),
+  `window.POSTS = ${JSON.stringify(POSTS.map(({ file, ...p }) => p))};\n` +
+  `window.SERIES = ${JSON.stringify(SERIES.map(s => ({ ...s, posts: s.posts.map(p => p.slug) })))};\n`);
 fs.writeFileSync(path.join(OUT, "content/photos.js"), `window.PHOTOS = ${JSON.stringify(PHOTOS)};\nwindow.GENRES = ${JSON.stringify(USED_GENRES)};\n`);
 if (fs.existsSync(path.join(ROOT, "admin"))) fs.cpSync(path.join(ROOT, "admin"), path.join(OUT, "admin"), { recursive: true });
 
@@ -170,6 +202,7 @@ async function storyImage(post) {
   const photo = await sharp(rel(post.cover || SITE.hero)).rotate().resize(720, 900, { fit: "cover", position: "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
   const title = plain(post.title);
   const size = title.length <= 34 ? 112 : title.length <= 56 ? 96 : 82;
+  const eyebrow = post.series ? `${post.series.toUpperCase()}  ·  PART ${post.part}` : "NEW ON THE BLOG";
   const label = { fontFamily: "Inter", fontSize: 24, letterSpacing: 7 };
   const tree = h("div", { width: 1080, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: "#fafafa", color: "#0b0b0b" }, [
     h("div", { position: "absolute", top: 180, left: 110, right: 110, display: "flex", justifyContent: "space-between", ...label }, [
@@ -178,7 +211,7 @@ async function storyImage(post) {
     ]),
     { type: "img", props: { src: `data:image/jpeg;base64,${photo.toString("base64")}`, width: 360, height: 450, style: { position: "absolute", top: 300, left: 110, width: 360, height: 450 } } },
     h("div", { position: "absolute", top: 850, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
-      h("div", { ...label, color: "#ff4d1a", marginBottom: 36 }, "NEW ON THE BLOG"),
+      h("div", { ...label, color: "#ff4d1a", marginBottom: 36 }, eyebrow),
       h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 1.02, marginBottom: 44 }, title),
       h("div", { fontFamily: "Cormorant", fontStyle: "italic", fontWeight: 300, fontSize: 40, lineHeight: 1.4, color: "#6b6b6b", width: 760 }, clip(plain(post.excerpt), 130))
     ]),
@@ -194,7 +227,7 @@ for (const p of POSTS) fs.writeFileSync(path.join(OUT, "stories", p.slug + ".jpg
 fs.writeFileSync(path.join(OUT, "stories/index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Story images</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#fafafa;color:#0b0b0b}h1{font-weight:500;font-size:20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}a{color:inherit}img{width:100%;display:block;border:1px solid #e6e6e6}p{margin:8px 0 2px}small{color:#6b6b6b;word-break:break-all}</style></head>
 <body><h1>Instagram story images</h1><p>Open one on your phone, press and hold to save, then add a Link sticker with the post address shown under it.</p><div class="g">
-${POSTS.map(p => `<div><a href="/stories/${p.slug}.jpg" download><img src="/stories/${p.slug}.jpg" alt="${esc(p.title)}" loading="lazy"></a><p>${esc(p.title)}</p><small>${BASE}/blog/${p.slug}</small></div>`).join("\n")}
+${POSTS.map(p => `<div><a href="/stories/${p.slug}.jpg" download><img src="/stories/${p.slug}.jpg" alt="${esc(fullTitle(p))}" loading="lazy"></a><p>${esc(fullTitle(p))}</p><small>${BASE}/blog/${p.slug}</small></div>`).join("\n")}
 </div></body></html>`);
 
 /* ---------- pages ---------- */
@@ -205,17 +238,21 @@ const add = (route, o) => pages.push({ route, ...o });
 
 add("/", {
   title: "Rohan Jindal — Writer & Street Photographer", desc: DEFAULT_DESC, image: SITE.hero,
-  html: `<h1>${esc(SITE.name)}</h1><p>${esc(SITE.intro)}</p><h2>Recent writing</h2><ul>${POSTS.slice(0, 5).map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join("")}</ul>`
+  html: `<h1>${esc(SITE.name)}</h1><p>${esc(SITE.intro)}</p><h2>Recent writing</h2><ul>${POSTS.slice(0, 5).map(p => `<li><a href="/blog/${p.slug}">${esc(fullTitle(p))}</a></li>`).join("")}</ul>`
 });
 add("/blog", {
   title: "Writing — Rohan Jindal",
   desc: "Straight up from my diary: travel stories, life lessons and the small moments that stay, by Rohan Jindal.", image: SITE.hero,
-  html: `<h1>Straight up from my diary</h1><ul>${POSTS.map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a> — ${esc(p.excerpt)}</li>`).join("")}</ul>`
+  html: `<h1>Straight up from my diary</h1>${SERIES.filter(s => s.posts.length > 1).map(s => `<h2><a href="/series/${s.slug}">${esc(s.name)}</a> — a series in ${s.posts.length} parts</h2>`).join("")}<ul>${POSTS.map(p => `<li><a href="/blog/${p.slug}">${esc(fullTitle(p))}</a> — ${esc(p.excerpt)}</li>`).join("")}</ul>`
+});
+for (const s of SERIES) add("/series/" + s.slug, {
+  title: `${s.name} — a series by Rohan Jindal`, desc: `${s.name}, a series in ${s.posts.length} part${s.posts.length > 1 ? "s" : ""}. ${plain(s.excerpt)}`.slice(0, 200), image: s.cover || SITE.hero, date: s.latest,
+  html: `<h1>${esc(s.name)}</h1><p>A series in ${s.posts.length} part${s.posts.length > 1 ? "s" : ""}, by Rohan Jindal.</p><ol>${s.posts.map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a> — ${esc(p.excerpt)}</li>`).join("")}</ol>`
 });
 for (const p of POSTS) add("/blog/" + p.slug, {
-  title: `${plain(p.title)} — Rohan Jindal`, desc: plain(p.excerpt), image: p.cover || SITE.hero,
-  type: "article", date: p.date, headline: plain(p.title),
-  html: `<article><h1>${esc(p.title)}</h1><p>${esc(p.series)} · ${fmtDate(p.date)} · by Rohan Jindal</p>${p.cover ? `<img src="${p.cover}" alt="${esc(p.title)}">` : ""}\n${p.html}</article>`
+  title: `${plain(fullTitle(p))} — Rohan Jindal`, desc: plain(p.excerpt), image: p.cover || SITE.hero,
+  type: "article", date: p.date, headline: plain(fullTitle(p)),
+  html: `<article><h1>${esc(p.title)}</h1><p>${p.series ? `<a href="/series/${p.seriesSlug}">${esc(p.series)}</a>, part ${p.part} of ${p.of}` : "Straight Up From My Diary"} · ${fmtDate(p.date)} · by Rohan Jindal</p>${p.cover ? `<img src="${p.cover}" alt="${esc(p.title)}">` : ""}\n${p.html}</article>`
 });
 add("/photography", {
   title: "Photography — Rohan Jindal", desc: "Until color: street photography by Rohan Jindal.", image: PHOTOS[0] ? PHOTOS[0].src : SITE.hero,

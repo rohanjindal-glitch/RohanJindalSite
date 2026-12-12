@@ -1,7 +1,8 @@
 ---
-title: "Beyond Azure Horizons: Mumbai, Part 3"
+title: "Mumbai, Part 3"
 date: 2026-03-18
-series: Straight Up From My Diary
+part: 3
+series: Beyond Azure Horizons
 excerpt: After everything I went through on Day 1, I thought I had already seen the difficult side of Mumbai.
 cover: /images/gallery/p1.webp
 ---

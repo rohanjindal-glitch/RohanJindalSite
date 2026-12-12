@@ -1,7 +1,6 @@
 ---
 title: An Evening of Strange Coincidences
 date: 2026-12-03
-series: Straight Up From My Diary
 excerpt: A crackling radio playing Liszt, a book about the Holocaust, and a train horn at exactly the wrong moment.
 ---
 

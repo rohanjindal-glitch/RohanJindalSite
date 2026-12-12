@@ -1,7 +1,8 @@
 ---
-title: "Beyond Azure Horizons: Agra, Mathura–Vrindavan"
+title: "Agra, Mathura–Vrindavan"
 date: 2026-03-29
-series: Straight Up From My Diary
+part: 4
+series: Beyond Azure Horizons
 excerpt: After everything I experienced in Mumbai, I reached Delhi with a completely different mindset.
 ---
 

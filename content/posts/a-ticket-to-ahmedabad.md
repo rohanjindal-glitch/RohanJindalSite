@@ -1,7 +1,8 @@
 ---
-title: "A Ticket to Ahmedabad: A Journey Beyond Cricket"
+title: A Journey Beyond Cricket
 date: 2026-12-11
-series: Straight Up From My Diary
+part: 1
+series: A Ticket to Ahmedabad
 excerpt: I left for a cricket match. Somewhere between a shared berth and a game of Ludo, strangers taught me something about being human.
 cover: /images/posts/enjoy-the-path-v2.jpg
 ---

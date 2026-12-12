@@ -1,5 +1,5 @@
 (function () {
-  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, GENRES = window.GENRES || [], BOOK = window.BOOK;
+  const S = window.SITE, POSTS = window.POSTS, PHOTOS = window.PHOTOS, GENRES = window.GENRES || [], SERIES = window.SERIES || [], BOOK = window.BOOK;
   const view = document.getElementById("view");
   const wipe = document.getElementById("wipe");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,25 +61,59 @@
         <h1 class="rv" style="--d:.08s">Straight up from my diary</h1>
         <p class="lede rv" style="--d:.16s">Travel, life lessons, and the small moments that stay.</p>
       </section>
-      <section class="wrap"><div class="post-list">${POSTS.map(postRow).join("")}</div></section>`;
+      <section class="wrap"><div class="post-list">${blogList()}</div></section>`;
+    },
+
+    series(slug) {
+      const s = SERIES.find(x => x.slug === slug);
+      if (!s) return pages.notfound();
+      const parts = s.posts.map(bySlug);
+      const mins = parts.reduce((n, p) => n + p.minutes, 0);
+      return `
+      <section class="wrap page-head">
+        <a href="/blog" class="back rv">&larr; All writing</a>
+        <p class="eyebrow rv">A series &middot; ${parts.length} part${parts.length > 1 ? "s" : ""} &middot; ${mins} min read in all</p>
+        <h1 class="rv" style="--d:.08s">${esc(s.name)}</h1>
+        <p class="lede rv" style="--d:.16s">${esc(s.excerpt)}</p>
+        <a class="btn rv" style="--d:.24s" href="/blog/${parts[0].slug}">Start reading <span>&rarr;</span></a>
+      </section>
+      <section class="wrap"><div class="post-list">${parts.map((p, i) => postRow(p, i, `Part ${p.part}`)).join("")}</div></section>`;
     },
 
     post(slug) {
       const i = POSTS.findIndex(p => p.slug === slug);
       if (i < 0) return pages.notfound();
-      const p = POSTS[i], next = POSTS[i + 1] || POSTS[0];
+      const p = POSTS[i];
+      const s = p.series && SERIES.find(x => x.slug === p.seriesSlug);
+      const parts = s ? s.posts.map(bySlug) : [];
+      const nextPart = s && parts[p.part];
+      let other = POSTS.slice(i + 1).concat(POSTS.slice(0, i)).find(x => !s || x.seriesSlug !== s.slug);
+      if (other && other.series) other = bySlug(SERIES.find(x => x.slug === other.seriesSlug).posts[0]);
+      const eyebrow = s
+        ? `<a href="/series/${s.slug}">${esc(s.name)}</a> &middot; Part ${p.part}${p.of > 1 ? ` of ${p.of}` : ""}`
+        : "Straight Up From My Diary";
+      const seriesBox = s ? `
+          <nav class="series-nav" aria-label="${esc(s.name)} series">
+            <p class="eyebrow">${p.of > 1 ? `${esc(s.name)} &middot; ${p.of} parts` : `${esc(s.name)} &middot; more parts coming`}</p>
+            <ol>${parts.map(x => `<li${x.slug === p.slug ? ' class="here" aria-current="page"' : ""}><a href="/blog/${x.slug}"><span>${String(x.part).padStart(2, "0")}</span>${esc(x.title)}</a></li>`).join("")}</ol>
+          </nav>` : "";
+      const nextBlock = nextPart
+        ? `<p class="eyebrow">Next in the series &middot; Part ${nextPart.part}</p><a class="next-link" href="/blog/${nextPart.slug}">${esc(nextPart.title)} <span>&rarr;</span></a>`
+        : other
+          ? `<p class="eyebrow">${s && p.of > 1 ? "You finished the series. Read next" : "Next"}</p><a class="next-link" href="/blog/${other.slug}">${esc(full(other))} <span>&rarr;</span></a>`
+          : "";
       return `
       <article class="post">
         <header class="wrap-narrow post-head">
-          <a href="/blog" class="back rv">&larr; All writing</a>
-          <p class="eyebrow rv">${esc(p.series)} &middot; ${fmtDate(p.date)} &middot; ${p.minutes} min read</p>
+          <a href="${s ? "/series/" + s.slug : "/blog"}" class="back rv">&larr; ${s ? "The series" : "All writing"}</a>
+          <p class="eyebrow rv">${eyebrow} &middot; ${fmtDate(p.date)} &middot; ${p.minutes} min read</p>
           <h1 class="rv" style="--d:.08s">${esc(p.title)}</h1>
         </header>
         ${p.cover ? `<figure class="post-cover rv" style="--d:.16s">${img(p.cover, p.title)}</figure>` : ""}
         <div class="wrap-narrow prose">${p.html}</div>
         <footer class="wrap-narrow post-foot">
-          <p class="eyebrow">Next</p>
-          <a class="next-link" href="/blog/${next.slug}">${esc(next.title)} <span>&rarr;</span></a>
+          ${nextBlock}
+          ${seriesBox}
         </footer>
       </article>`;
     },
@@ -185,10 +219,40 @@
     }, reduce ? 0 : 280);
   }
 
-  function postRow(p, i) {
+  const bySlug = slug => POSTS.find(p => p.slug === slug);
+  const full = p => (p.series ? `${p.series}: ${p.title}` : p.title);
+
+  // Writing page: posts newest first, but a series with 2+ parts shows once, as a group, where its newest part falls
+  function blogList() {
+    const done = new Set();
+    let n = 0;
+    return POSTS.map(p => {
+      const s = p.series && SERIES.find(x => x.slug === p.seriesSlug);
+      if (!s || s.posts.length < 2) return postRow(p, n++);
+      if (done.has(s.slug)) return "";
+      done.add(s.slug);
+      return seriesBlock(s, n++);
+    }).join("");
+  }
+
+  function seriesBlock(s, i) {
+    const parts = s.posts.map(bySlug);
+    return `<div class="series-block rv" style="--d:${i * .06}s">
+      <a class="post-row sb-head" href="/series/${s.slug}">
+        <span class="pr-date">Series &middot; ${parts.length} parts</span>
+        <span class="pr-main"><strong>${esc(s.name)}</strong><em>${esc(s.excerpt)}</em></span>
+        <span class="pr-arrow">&rarr;</span>
+        ${s.cover ? `<span class="pr-thumb">${img(s.cover, "")}</span>` : ""}
+      </a>
+      <ol class="sb-parts">${parts.map(p => `<li><a href="/blog/${p.slug}"><span class="sb-n">${String(p.part).padStart(2, "0")}</span><span class="sb-t">${esc(p.title)}</span><span class="sb-m">${p.minutes} min</span></a></li>`).join("")}</ol>
+    </div>`;
+  }
+
+  function postRow(p, i, side) {
+    const tag = p.series ? `<span class="pr-series">${esc(p.series)} &middot; Part ${p.part}</span>` : "";
     return `<a class="post-row rv" style="--d:${i * .06}s" href="/blog/${p.slug}">
-      <span class="pr-date">${fmtDate(p.date)}</span>
-      <span class="pr-main"><strong>${esc(p.title)}</strong><em>${esc(p.excerpt)}</em></span>
+      <span class="pr-date">${side || fmtDate(p.date)}</span>
+      <span class="pr-main">${side ? "" : tag}<strong>${esc(p.title)}</strong><em>${esc(p.excerpt)}</em></span>
       <span class="pr-arrow">&rarr;</span>
       ${p.cover ? `<span class="pr-thumb">${img(p.cover, "")}</span>` : ""}
     </a>`;
@@ -204,7 +268,13 @@
     else if (a === "blog" && b) {
       const p = POSTS.find(x => x.slug === b);
       html = pages.post(b);
-      if (p) title = `${p.title} — Rohan Jindal`;
+      if (p) title = `${full(p)} — Rohan Jindal`;
+    }
+    else if (a === "series") {
+      html = pages.series(b);
+      const s = SERIES.find(x => x.slug === b);
+      title = s ? `${s.name} — a series by Rohan Jindal` : "Not found — Rohan Jindal";
+      key = "blog";
     }
     else if (a === "blog") html = pages.blog();
     else if (a === "book" && b !== undefined) html = pages.chapter(b);

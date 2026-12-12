@@ -30,13 +30,14 @@ collections:
     extension: md
     format: frontmatter
     slug: "{{slug}}"
-    summary: "{{title}}  ·  {{date}}"
+    summary: "{{series}} {{part}}  {{title}}  ·  {{date}}"
     sortable_fields: [date, title]
     preview_path: "blog/{{slug}}"
     fields:
       - { name: title, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false }
-      - { name: series, label: Series, widget: string, default: "Straight Up From My Diary", required: false }
+      - { name: series, label: "Series name (optional)", widget: string, required: false, hint: "Leave empty for a single post. For parts of one story use the exact same name on every part, e.g. A Ticket to Ahmedabad" }
+      - { name: part, label: "Part number", widget: number, value_type: int, min: 1, required: false, hint: "Only for series: 1, 2, 3..." }
       - { name: excerpt, label: "Teaser (one line shown in the post list and link previews)", widget: text, required: false }
       - { name: cover, label: Cover photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
       - { name: draft, label: "Draft (hide from the site)", widget: boolean, default: false, required: false }
