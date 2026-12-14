@@ -71,6 +71,7 @@ for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => 
     title: String(fm.title || ""),
     date,
     series,
+    focus: ["left", "right", "top", "bottom", "center"].includes(String(fm.cover_focus || "").toLowerCase()) ? String(fm.cover_focus).toLowerCase() : "attention",
     seriesSlug: series ? series.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "",
     part,
     cover,
@@ -226,7 +227,7 @@ async function storyImage(post) {
   const meta = await sharp(coverFile).rotate().metadata();
   const wide = (meta.autoOrient?.width || meta.width) > (meta.autoOrient?.height || meta.height) * 1.2;
   const [pw, ph] = wide ? [860, 484] : [360, 450];
-  const photo = await sharp(coverFile).rotate().resize(pw * 2, ph * 2, { fit: "cover", position: "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
+  const photo = await sharp(coverFile).rotate().resize(pw * 2, ph * 2, { fit: "cover", position: post.focus || "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
   const title = plain(post.title);
   const size = title.length <= 34 ? 112 : title.length <= 56 ? 96 : 82;
   const eyebrow = post.series ? `${post.series.toUpperCase()}  ·  PART ${post.part}` : "NEW ON THE BLOG";
@@ -251,9 +252,53 @@ async function storyImage(post) {
 }
 fs.mkdirSync(path.join(OUT, "stories"), { recursive: true });
 for (const p of POSTS) fs.writeFileSync(path.join(OUT, "stories", p.slug + ".jpg"), await storyImage(p));
+
+// One story per series (2+ parts): all parts, in reading order
+async function seriesStory(s) {
+  const n = s.posts.length;
+  const label = { fontFamily: "Inter", fontSize: 24, letterSpacing: 7 };
+  const gray = async (file, w, h, focus = "attention") => "data:image/jpeg;base64," + (await sharp(rel(file || SITE.hero)).rotate().resize(w * 2, h * 2, { fit: "cover", position: focus }).grayscale().jpeg({ quality: 85 }).toBuffer()).toString("base64");
+  const name = plain(s.name);
+  const size = name.length <= 16 ? 132 : name.length <= 26 ? 112 : 96;
+  let parts;
+  if (n <= 3) {
+    const gap = 30, w = Math.floor((860 - gap * (n - 1)) / n), hgt = n === 2 ? 560 : 420;
+    parts = h("div", { display: "flex", gap }, await Promise.all(s.posts.map(async p => h("div", { display: "flex", flexDirection: "column", width: w }, [
+      { type: "img", props: { src: await gray(p.cover, w, hgt, p.focus), width: w, height: hgt, style: { width: w, height: hgt } } },
+      h("div", { ...label, fontSize: 22, color: "#ff4d1a", marginTop: 28 }, "PART " + String(p.part).padStart(2, "0")),
+      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: n === 2 ? 50 : 40, lineHeight: 1.08, marginTop: 12 }, plain(p.title))
+    ]))));
+  } else {
+    parts = h("div", { display: "flex", flexDirection: "column", gap: 26 }, await Promise.all(s.posts.slice(0, 6).map(async p => h("div", { display: "flex", alignItems: "center", gap: 34 }, [
+      { type: "img", props: { src: await gray(p.cover, 150, 150, p.focus), width: 150, height: 150, style: { width: 150, height: 150 } } },
+      h("div", { display: "flex", flexDirection: "column" }, [
+        h("div", { ...label, fontSize: 20, color: "#ff4d1a" }, "PART " + String(p.part).padStart(2, "0")),
+        h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: 52, lineHeight: 1.1, marginTop: 8 }, plain(p.title))
+      ])
+    ]))));
+  }
+  const tree = h("div", { width: 1080, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: "#fafafa", color: "#0b0b0b" }, [
+    h("div", { position: "absolute", top: 180, left: 110, right: 110, display: "flex", justifyContent: "space-between", ...label }, [
+      h("div", { display: "flex" }, [h("span", {}, "ROHAN JINDAL"), h("span", { color: "#ff4d1a" }, ".")]),
+      h("span", { color: "#6b6b6b" }, "DIARY")
+    ]),
+    h("div", { position: "absolute", top: 320, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
+      h("div", { ...label, color: "#ff4d1a", marginBottom: 30 }, "A SERIES IN " + n + " PARTS"),
+      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 1.0, marginBottom: 70 }, name),
+      parts
+    ]),
+    h("div", { position: "absolute", left: 110, right: 110, bottom: 330, height: 1, background: "#e6e6e6" }, []),
+    h("div", { position: "absolute", left: 110, bottom: 262, ...label, color: "#6b6b6b" }, "READ THE SERIES  ·  ROHANJINDAL.IN  ↓")
+  ]);
+  const svg = await satori(tree, { width: 1080, height: 1920, fonts: FONTS });
+  return sharp(new Resvg(svg, { fitTo: { mode: "width", value: 1080 } }).render().asPng()).jpeg({ quality: 90 }).toBuffer();
+}
+const STORY_SERIES = SERIES.filter(s => s.posts.length > 1);
+for (const s of STORY_SERIES) fs.writeFileSync(path.join(OUT, "stories", "series-" + s.slug + ".jpg"), await seriesStory(s));
 fs.writeFileSync(path.join(OUT, "stories/index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Story images</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#fafafa;color:#0b0b0b}h1{font-weight:500;font-size:20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px}a{color:inherit}img{width:100%;display:block;border:1px solid #e6e6e6}p{margin:8px 0 2px}small{color:#6b6b6b;word-break:break-all}</style></head>
 <body><h1>Instagram story images</h1><p>Open one on your phone, press and hold to save, then add a Link sticker with the post address shown under it.</p><div class="g">
+${STORY_SERIES.map(s => `<div><a href="/stories/series-${s.slug}.jpg" download><img src="/stories/series-${s.slug}.jpg" alt="${esc(s.name)}" loading="lazy"></a><p>${esc(s.name)} (series)</p><small>${BASE}/series/${s.slug}</small></div>`).join("\n")}
 ${POSTS.map(p => `<div><a href="/stories/${p.slug}.jpg" download><img src="/stories/${p.slug}.jpg" alt="${esc(fullTitle(p))}" loading="lazy"></a><p>${esc(fullTitle(p))}</p><small>${BASE}/blog/${p.slug}</small></div>`).join("\n")}
 </div></body></html>`);
 

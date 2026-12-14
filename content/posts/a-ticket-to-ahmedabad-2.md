@@ -5,6 +5,7 @@ series: A Ticket to Ahmedabad
 part: 2
 excerpt: A French architect at Sabarmati Ashram, a stranger who called me her son, a paratha a foot wide, a paper ticket for my diary, and the Netherlands team at four in the morning.
 cover: /images/gallery/p56.webp
+cover_focus: right
 ---
 
 I went to Ahmedabad in February to watch India play the Netherlands in the T20 World Cup. In Part One, I wrote about getting there on the Ashram Express. This is what happened after I stepped off the train: I met a French architecture student, travelled six kilometres for an aloo paratha, and somehow ended up talking to the Netherlands team at the airport.

@@ -40,6 +40,7 @@ collections:
       - { name: part, label: "Part number", widget: number, value_type: int, min: 1, required: false, hint: "Only for series: 1, 2, 3..." }
       - { name: excerpt, label: "Teaser (one line shown in the post list and link previews)", widget: text, required: false }
       - { name: cover, label: Cover photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
+      - { name: cover_focus, label: "Cover crop focus (for story images)", widget: select, required: false, options: [left, center, right, top, bottom], hint: "Only needed if the story image cuts off the important part of the photo" }
       - { name: draft, label: "Draft (hide from the site)", widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list] }
 
