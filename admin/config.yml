@@ -38,6 +38,7 @@ collections:
       - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false }
       - { name: series, label: "Series name (optional)", widget: string, required: false, hint: "Leave empty for a single post. For parts of one story use the exact same name on every part, e.g. A Ticket to Ahmedabad" }
       - { name: part, label: "Part number", widget: number, value_type: int, min: 1, required: false, hint: "Only for series: 1, 2, 3..." }
+      - { name: highlight, label: "Highlight line (optional)", widget: string, required: false, hint: "One standout line from this post. Shown as a quote on the series Instagram story." }
       - { name: excerpt, label: "Teaser (one line shown in the post list and link previews)", widget: text, required: false }
       - { name: cover, label: Cover photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
       - { name: cover_focus, label: "Cover crop focus (for story images)", widget: select, required: false, options: [left, center, right, top, bottom], hint: "Only needed if the story image cuts off the important part of the photo" }

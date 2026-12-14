@@ -3,6 +3,7 @@ title: A Ticket for the Diary
 date: 2026-12-14
 series: A Ticket to Ahmedabad
 part: 2
+highlight: You're like a son to us.
 excerpt: A French architect at Sabarmati Ashram, a stranger who called me her son, a paratha a foot wide, a paper ticket for my diary, and the Netherlands team at four in the morning.
 cover: /images/gallery/p56.webp
 cover_focus: right

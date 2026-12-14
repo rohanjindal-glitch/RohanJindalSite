@@ -71,6 +71,7 @@ for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => 
     title: String(fm.title || ""),
     date,
     series,
+    highlight: String(fm.highlight || "").trim(),
     focus: ["left", "right", "top", "bottom", "center"].includes(String(fm.cover_focus || "").toLowerCase()) ? String(fm.cover_focus).toLowerCase() : "attention",
     seriesSlug: series ? series.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "",
     part,
@@ -255,40 +256,39 @@ for (const p of POSTS) fs.writeFileSync(path.join(OUT, "stories", p.slug + ".jpg
 
 // One story per series (2+ parts): all parts, in reading order
 async function seriesStory(s) {
+  // Instagram covers ~250px at the top (profile bar) and ~300px at the bottom (reply bar): keep content inside.
   const n = s.posts.length;
   const label = { fontFamily: "Inter", fontSize: 24, letterSpacing: 7 };
   const gray = async (file, w, h, focus = "attention") => "data:image/jpeg;base64," + (await sharp(rel(file || SITE.hero)).rotate().resize(w * 2, h * 2, { fit: "cover", position: focus }).grayscale().jpeg({ quality: 85 }).toBuffer()).toString("base64");
   const name = plain(s.name);
-  const size = name.length <= 16 ? 132 : name.length <= 26 ? 112 : 96;
-  let parts;
-  if (n <= 3) {
-    const gap = 30, w = Math.floor((860 - gap * (n - 1)) / n), hgt = n === 2 ? 560 : 420;
-    parts = h("div", { display: "flex", gap }, await Promise.all(s.posts.map(async p => h("div", { display: "flex", flexDirection: "column", width: w }, [
-      { type: "img", props: { src: await gray(p.cover, w, hgt, p.focus), width: w, height: hgt, style: { width: w, height: hgt } } },
-      h("div", { ...label, fontSize: 22, color: "#ff4d1a", marginTop: 28 }, "PART " + String(p.part).padStart(2, "0")),
-      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: n === 2 ? 50 : 40, lineHeight: 1.08, marginTop: 12 }, plain(p.title))
-    ]))));
-  } else {
-    parts = h("div", { display: "flex", flexDirection: "column", gap: 26 }, await Promise.all(s.posts.slice(0, 6).map(async p => h("div", { display: "flex", alignItems: "center", gap: 34 }, [
-      { type: "img", props: { src: await gray(p.cover, 150, 150, p.focus), width: 150, height: 150, style: { width: 150, height: 150 } } },
-      h("div", { display: "flex", flexDirection: "column" }, [
-        h("div", { ...label, fontSize: 20, color: "#ff4d1a" }, "PART " + String(p.part).padStart(2, "0")),
-        h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: 52, lineHeight: 1.1, marginTop: 8 }, plain(p.title))
-      ])
-    ]))));
-  }
+  const size = name.length <= 16 ? 120 : name.length <= 26 ? 104 : 90;
+  const shown = s.posts.slice(0, 4);
+  const gap = 28, w = Math.floor((860 - gap * (shown.length - 1)) / shown.length), hgt = shown.length <= 2 ? 400 : 300;
+  const tiles = h("div", { display: "flex", gap }, await Promise.all(shown.map(async p => h("div", { display: "flex", flexDirection: "column", width: w }, [
+    { type: "img", props: { src: await gray(p.cover, w, hgt, p.focus), width: w, height: hgt, style: { width: w, height: hgt } } },
+    h("div", { ...label, fontSize: 20, color: "#ff4d1a", marginTop: 22 }, "PART " + String(p.part).padStart(2, "0")),
+    h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: shown.length <= 2 ? 44 : 34, lineHeight: 1.08, marginTop: 8 }, plain(p.title))
+  ]))));
+  const lines = s.posts.filter(p => p.highlight).slice(0, 3);
+  const qSize = lines.length >= 3 ? 34 : 40;
+  const quotes = h("div", { display: "flex", flexDirection: "column", gap: 26 }, lines.map(p => h("div", { display: "flex", flexDirection: "column", alignItems: "center" }, [
+    h("div", { fontFamily: "Cormorant", fontStyle: "italic", fontWeight: 300, fontSize: qSize, lineHeight: 1.3, textAlign: "center", color: "#0b0b0b", width: 820, justifyContent: "center", display: "flex" }, "\u201C" + plain(p.highlight) + "\u201D"),
+    h("div", { ...label, fontSize: 16, color: "#9a9a9a", marginTop: 8 }, "PART " + String(p.part).padStart(2, "0"))
+  ])));
   const tree = h("div", { width: 1080, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: "#fafafa", color: "#0b0b0b" }, [
-    h("div", { position: "absolute", top: 180, left: 110, right: 110, display: "flex", justifyContent: "space-between", ...label }, [
+    h("div", { position: "absolute", top: 260, left: 110, right: 110, display: "flex", justifyContent: "space-between", ...label }, [
       h("div", { display: "flex" }, [h("span", {}, "ROHAN JINDAL"), h("span", { color: "#ff4d1a" }, ".")]),
       h("span", { color: "#6b6b6b" }, "DIARY")
     ]),
-    h("div", { position: "absolute", top: 320, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
-      h("div", { ...label, color: "#ff4d1a", marginBottom: 30 }, "A SERIES IN " + n + " PARTS"),
-      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 1.0, marginBottom: 70 }, name),
-      parts
+    h("div", { position: "absolute", top: 350, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
+      h("div", { ...label, color: "#ff4d1a", marginBottom: 24 }, "A SERIES IN " + n + " PARTS"),
+      h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 0.98, marginBottom: 50 }, name),
+      tiles
     ]),
-    h("div", { position: "absolute", left: 110, right: 110, bottom: 330, height: 1, background: "#e6e6e6" }, []),
-    h("div", { position: "absolute", left: 110, bottom: 262, ...label, color: "#6b6b6b" }, "READ THE SERIES  ·  ROHANJINDAL.IN  ↓")
+    // link sticker slot
+    h("div", { position: "absolute", top: 1205, left: 0, right: 0, display: "flex", justifyContent: "center", ...label, fontSize: 20, color: "#ff4d1a" }, "\u2193   READ " + (n === 2 ? "BOTH" : "ALL " + n) + " PARTS   \u2193"),
+    h("div", { position: "absolute", top: 1400, left: 490, width: 100, height: 2, background: "#ff4d1a" }, []),
+    h("div", { position: "absolute", top: 1442, left: 130, right: 130, display: "flex", justifyContent: "center" }, [quotes])
   ]);
   const svg = await satori(tree, { width: 1080, height: 1920, fonts: FONTS });
   return sharp(new Resvg(svg, { fitTo: { mode: "width", value: 1080 } }).render().asPng()).jpeg({ quality: 90 }).toBuffer();

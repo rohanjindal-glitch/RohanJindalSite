@@ -2,6 +2,7 @@
 title: The Ashram Express
 date: 2026-12-11
 part: 1
+highlight: The world hasn't changed. The one looking at it has.
 series: A Ticket to Ahmedabad
 excerpt: I left for a cricket match. Somewhere between a shared berth and a game of Ludo, strangers taught me something about being human.
 cover: /images/posts/enjoy-the-path-v2.jpg
