@@ -286,6 +286,10 @@
     </a>`;
   }
 
+  // If an image ever fails (deleted file, old cached page), hide it rather than show a broken icon
+  document.addEventListener("error", e => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("img-failed"); }, true);
+  document.querySelectorAll("img").forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute("src")) i.classList.add("img-failed"); });
+
   /* ---------- router ---------- */
   const TITLES = { blog: "Writing", photography: "Photography", book: "Book", about: "About", elsewhere: "Elsewhere" };
 

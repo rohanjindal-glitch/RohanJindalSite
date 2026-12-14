@@ -290,7 +290,6 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
   .nav nav a{font-size:.62rem;letter-spacing:.13em;flex:none}
   .post-meta .pm-sep{display:none}
   .post-meta .pm-b{display:block;margin-top:.45rem;color:var(--muted)}
-  .hero-shade{background:linear-gradient(to top,rgba(8,8,8,.92),rgba(8,8,8,.55) 55%,rgba(8,8,8,.3))}
   .pills{width:100%;margin-inline:0;padding-inline:clamp(1.2rem,4vw,3rem)}
   .post-cover{width:calc(100% - 2*clamp(1.2rem,4vw,3rem))}
   .post-row .pr-arrow{display:none}
@@ -299,3 +298,8 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
   .link-card{min-height:0}
   .link-card .go{margin-top:1.2rem}
 }
+
+/* hide any image that fails to load instead of showing a broken icon */
+img.img-failed{visibility:hidden}
+.m-item:has(img.img-failed),.strip-item:has(img.img-failed),.feed-item:has(img.img-failed),.pr-thumb:has(img.img-failed){display:none}
+.prose p:has(> img.img-failed:only-child),.post-cover:has(img.img-failed),.about-photo:has(img.img-failed){display:none}
