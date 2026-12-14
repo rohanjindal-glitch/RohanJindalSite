@@ -1,5 +1,5 @@
 ---
-title: A Journey Beyond Cricket
+title: The Ashram Express
 date: 2026-12-11
 part: 1
 series: A Ticket to Ahmedabad

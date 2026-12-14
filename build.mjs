@@ -222,7 +222,11 @@ const h = (type, style, children) => ({ type, props: { style, children } });
 const clip = (s, n) => (s.length > n ? s.slice(0, s.lastIndexOf(" ", n)).replace(/[,;:]$/, "") + "…" : s);
 
 async function storyImage(post) {
-  const photo = await sharp(rel(post.cover || SITE.hero)).rotate().resize(720, 900, { fit: "cover", position: "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
+  const coverFile = rel(post.cover || SITE.hero);
+  const meta = await sharp(coverFile).rotate().metadata();
+  const wide = (meta.autoOrient?.width || meta.width) > (meta.autoOrient?.height || meta.height) * 1.2;
+  const [pw, ph] = wide ? [860, 484] : [360, 450];
+  const photo = await sharp(coverFile).rotate().resize(pw * 2, ph * 2, { fit: "cover", position: "attention" }).grayscale().jpeg({ quality: 85 }).toBuffer();
   const title = plain(post.title);
   const size = title.length <= 34 ? 112 : title.length <= 56 ? 96 : 82;
   const eyebrow = post.series ? `${post.series.toUpperCase()}  ·  PART ${post.part}` : "NEW ON THE BLOG";
@@ -232,7 +236,7 @@ async function storyImage(post) {
       h("div", { display: "flex" }, [h("span", {}, "ROHAN JINDAL"), h("span", { color: "#ff4d1a" }, ".")]),
       h("span", { color: "#6b6b6b" }, "DIARY")
     ]),
-    { type: "img", props: { src: `data:image/jpeg;base64,${photo.toString("base64")}`, width: 360, height: 450, style: { position: "absolute", top: 300, left: 110, width: 360, height: 450 } } },
+    { type: "img", props: { src: `data:image/jpeg;base64,${photo.toString("base64")}`, width: pw, height: ph, style: { position: "absolute", top: 300, left: 110, width: pw, height: ph } } },
     h("div", { position: "absolute", top: 850, left: 110, width: 860, display: "flex", flexDirection: "column" }, [
       h("div", { ...label, color: "#ff4d1a", marginBottom: 36 }, eyebrow),
       h("div", { fontFamily: "Cormorant", fontWeight: 300, fontSize: size, lineHeight: 1.02, marginBottom: 44 }, title),
