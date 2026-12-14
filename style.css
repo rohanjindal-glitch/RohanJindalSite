@@ -279,3 +279,23 @@ h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
   .about-next{grid-template-columns:1fr}
 }
 .prose.about-prose .about-quote{border:0;padding:0;margin:3.2rem 0}
+
+/* ---- polish pass ---- */
+.series-nav li a{font-family:var(--serif);font-size:1.15rem}
+.series-nav li a span{font-family:var(--sans,Inter,system-ui,sans-serif)}
+@media (hover:none){.m-item figcaption{opacity:1}}
+@media(max-width:560px){
+  .nav nav{gap:.85rem;width:100%;overflow-x:auto;scrollbar-width:none}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{font-size:.62rem;letter-spacing:.13em;flex:none}
+  .post-meta .pm-sep{display:none}
+  .post-meta .pm-b{display:block;margin-top:.45rem;color:var(--muted)}
+  .hero-shade{background:linear-gradient(to top,rgba(8,8,8,.92),rgba(8,8,8,.55) 55%,rgba(8,8,8,.3))}
+  .pills{width:100%;margin-inline:0;padding-inline:clamp(1.2rem,4vw,3rem)}
+  .post-cover{width:calc(100% - 2*clamp(1.2rem,4vw,3rem))}
+  .post-row .pr-arrow{display:none}
+  .post-row{grid-template-columns:1fr}
+  .book-cover{max-width:190px}
+  .link-card{min-height:0}
+  .link-card .go{margin-top:1.2rem}
+}

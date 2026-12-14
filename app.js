@@ -23,7 +23,7 @@
   const pages = {
     home() {
       const latest = POSTS.slice(0, 3);
-      const strip = PHOTOS.slice(0, 6);
+      const strip = (() => { const pick = []; for (const g of GENRES) { const ph = PHOTOS.find(p => p.genre === g.slug && !pick.includes(p)); if (ph) pick.push(ph); } for (const p of PHOTOS) if (pick.length < 6 && !pick.includes(p)) pick.push(p); return pick.slice(0, 6); })();
       return `
       <section class="hero">
         <div class="hero-img" style="background-image:url('${u(S.hero)}')"></div>
@@ -128,13 +128,13 @@
       const nextBlock = nextPart
         ? `<p class="eyebrow">Next in the series &middot; Part ${nextPart.part}</p><a class="next-link" href="/blog/${nextPart.slug}">${esc(nextPart.title)} <span>&rarr;</span></a>`
         : other
-          ? `<p class="eyebrow">${s && p.of > 1 ? "You finished the series. Read next" : "Next"}</p><a class="next-link" href="/blog/${other.slug}">${esc(full(other))} <span>&rarr;</span></a>`
+          ? `<p class="eyebrow">${s && p.of > 1 ? "Series complete &middot; Read next" : "Next"}</p><a class="next-link" href="/blog/${other.slug}">${esc(full(other))} <span>&rarr;</span></a>`
           : "";
       return `
       <article class="post">
         <header class="wrap-narrow post-head">
           <a href="${s ? "/series/" + s.slug : "/blog"}" class="back rv">&larr; ${s ? "The series" : "All writing"}</a>
-          <p class="eyebrow rv">${eyebrow} &middot; ${fmtDate(p.date)} &middot; ${p.minutes} min read</p>
+          <p class="eyebrow rv post-meta"><span class="pm-a">${eyebrow}</span><span class="pm-sep"> &middot; </span><span class="pm-b">${fmtDate(p.date)} &middot; ${p.minutes} min read</span></p>
           <h1 class="rv" style="--d:.08s">${esc(p.title)}</h1>
         </header>
         ${p.cover ? `<figure class="post-cover rv" style="--d:.16s">${img(p.cover, p.title)}</figure>` : ""}
@@ -210,8 +210,8 @@
         <p class="lede rv" style="--d:.16s">The side of things that lives outside this page.</p>
       </section>
       <section class="wrap"><div class="link-grid">
-        ${S.links.map((l, i) => {
-          const url = l.url || S.links.find(x => /linktr/.test(x.url)).url;
+        ${S.links.filter(l => l.url).map((l, i) => {
+          const url = l.url;
           return `<a class="link-card rv" style="--d:${i * .08}s" href="${url}" target="_blank" rel="noopener">
             <span class="eyebrow">${esc(l.label)}</span><strong>${esc(l.handle)}</strong><p>${esc(l.note)}</p><span class="go">Visit &nearr;</span></a>`;
         }).join("")}
@@ -296,7 +296,7 @@
     else if (a === "blog" && b) {
       const p = POSTS.find(x => x.slug === b);
       html = pages.post(b);
-      if (p) title = `${full(p)} — Rohan Jindal`;
+      title = p ? `${full(p)} — Rohan Jindal` : "Not found — Rohan Jindal";
     }
     else if (a === "series") {
       html = pages.series(b);
