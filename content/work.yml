@@ -11,10 +11,10 @@ stats:
   - { value: "16", label: "Age I wrote my first novel" }
 
 highlight:
-  eyebrow: "Winner · Paytm Build for India AI Hackathon, Delhi Edition"
-  title: One hackathon. One crazy day. One win.
-  text: An 8-hour offline hackathon at the Paytm office in Noida. With my teammate Prachi Chhabra, I built an AI-driven solution to a real-world fintech problem and pitched it against the clock. We won.
-  tags: [AI, FinTech, Pitching, Teamwork]
+  eyebrow: "Winner · Delhi Edition"
+  title: Paytm Build for India AI Hackathon
+  text: An 8-hour hackathon at the Paytm office in Noida, where we built and pitched an AI solution to a real fintech problem.
+  tags: []
 
 education:
   - school: Chandigarh University
@@ -62,7 +62,7 @@ posts:
     text: Finished Vanderbilt University's course on building AI agents with Python and generative AI.
   - date: Sep 2026
     title: Paytm Build for India AI Hackathon, Winner
-    text: Eight hours, one real fintech problem, one pitch, and a win at the Paytm office in Noida.
+    text: Won the 8-hour Paytm Build for India AI Hackathon at the Paytm office in Noida.
   - date: May 2026
     title: My first LinkedIn post
     text: Completed Michigan State University's photography course, working through events, portraits, street photography, framing and visual storytelling.

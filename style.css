@@ -399,3 +399,8 @@ body[data-page="work"] ::selection{background:var(--sun);color:#141414}
   .w-star{opacity:.6}
 }
 @media(prefers-reduced-motion:reduce){.w-hero h1,.w-win,.w-star{animation:none}}
+/* work: compact highlight card */
+.w-win{padding:clamp(1.6rem,3.5vw,2.4rem) clamp(1.6rem,4vw,2.8rem);border-radius:24px;margin-bottom:clamp(3rem,6vw,5rem)}
+.w-win h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:.5rem 0 .7rem;max-width:22ch}
+.w-win p{font-size:.98rem;max-width:52ch}
+.w-star{font-size:clamp(5rem,12vw,9rem)}
