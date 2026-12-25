@@ -1,6 +1,66 @@
 # Gallery order, captions and genres. Photos in images/gallery that are not listed here are added at the end automatically.
 # Genres: street, portrait, concerts, events, architecture, landscape, abstract
 photos:
+  - image: /images/gallery/p107.jpg
+    caption: The showman still smiles over the lane.
+    genre: street
+  - image: /images/gallery/p108.jpg
+    caption: Paper flags above a quiet prayer.
+    genre: street
+  - image: /images/gallery/p109.jpg
+    caption: December hangs from every awning.
+    genre: events
+  - image: /images/gallery/p110.jpg
+    caption: Her gaze outlasts the drainpipe.
+    genre: street
+  - image: /images/gallery/p111.jpg
+    caption: 1804, and still holding its columns up.
+    genre: architecture
+  - image: /images/gallery/p112.jpg
+    caption: Waiting is an art form in this city.
+    genre: street
+  - image: /images/gallery/p113.jpg
+    caption: Stone, palms, and a sky full of kites.
+    genre: architecture
+  - image: /images/gallery/p114.jpg
+    caption: A spire peeking over the traffic.
+    genre: architecture
+  - image: /images/gallery/p115.jpg
+    caption: Built for another century, still standing in this one.
+    genre: architecture
+  - image: /images/gallery/p116.jpg
+    caption: The pavement is a gallery if you slow down.
+    genre: street
+  - image: /images/gallery/p117.jpg
+    caption: Portraits for a hundred rupees, patience for free.
+    genre: street
+  - image: /images/gallery/p118.jpg
+    caption: Every face he draws is someone’s whole world.
+    genre: portrait
+  - image: /images/gallery/p119.jpg
+    caption: Lines of concrete, lines of laundry.
+    genre: abstract
+  - image: /images/gallery/p120.jpg
+    caption: A kingdom of old paper and wire.
+    genre: portrait
+  - image: /images/gallery/p121.jpg
+    caption: The market grows at the feet of tired buildings.
+    genre: street
+  - image: /images/gallery/p122.jpg
+    caption: Carrots catching the only light in the market.
+    genre: street
+  - image: /images/gallery/p123.jpg
+    caption: A blue roof and one curious stranger.
+    genre: abstract
+  - image: /images/gallery/p124.jpg
+    caption: Jolly by name, patient by nature.
+    genre: architecture
+  - image: /images/gallery/p125.jpg
+    caption: A warm window in a red wall.
+    genre: abstract
+  - image: /images/gallery/p126.jpg
+    caption: Years of flowers, side by side.
+    genre: portrait
   - image: /images/gallery/p87.jpg
     caption: Marigolds, roses, and the patience to sell them.
     genre: street
