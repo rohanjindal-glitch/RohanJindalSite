@@ -1,6 +1,66 @@
 # Gallery order, captions and genres. Photos in images/gallery that are not listed here are added at the end automatically.
 # Genres: street, portrait, concerts, events, architecture, landscape, abstract
 photos:
+  - image: /images/gallery/p87.jpg
+    caption: Marigolds, roses, and the patience to sell them.
+    genre: street
+  - image: /images/gallery/p88.jpg
+    caption: Two women, one staircase, a world apart.
+    genre: street
+  - image: /images/gallery/p89.jpg
+    caption: His song fills the window the books left empty.
+    genre: portrait
+  - image: /images/gallery/p90.jpg
+    caption: Arches older than every step he takes.
+    genre: architecture
+  - image: /images/gallery/p91.jpg
+    caption: A thousand mirrors, and one shadow.
+    genre: architecture
+  - image: /images/gallery/p92.jpg
+    caption: The doorway still dresses up for guests.
+    genre: architecture
+  - image: /images/gallery/p93.jpg
+    caption: Scrolling between two advertisements.
+    genre: street
+  - image: /images/gallery/p94.jpg
+    caption: Watching the street the way the street watches him.
+    genre: street
+  - image: /images/gallery/p95.jpg
+    caption: Some mornings are meant for the window.
+    genre: portrait
+  - image: /images/gallery/p96.jpg
+    caption: Light sets the bench for no one.
+    genre: abstract
+  - image: /images/gallery/p97.jpg
+    caption: Two women walking past a wall of faces.
+    genre: street
+  - image: /images/gallery/p98.jpg
+    caption: Old palaces, new signboards.
+    genre: street
+  - image: /images/gallery/p99.jpg
+    caption: The birds take the tower, the sun takes the lake.
+    genre: landscape
+  - image: /images/gallery/p100.jpg
+    caption: The lake keeps a strip of sun for later.
+    genre: landscape
+  - image: /images/gallery/p101.jpg
+    caption: The palace stays awake for the lake.
+    genre: architecture
+  - image: /images/gallery/p102.jpg
+    caption: A palace afloat in the morning haze.
+    genre: landscape
+  - image: /images/gallery/p103.jpg
+    caption: He has seen more visitors than the carvings have.
+    genre: portrait
+  - image: /images/gallery/p104.jpg
+    caption: Light finds her between the pillars.
+    genre: abstract
+  - image: /images/gallery/p105.jpg
+    caption: Every departure begins at dawn.
+    genre: street
+  - image: /images/gallery/p106.jpg
+    caption: Every story here is waiting for a reader.
+    genre: street
   - image: /images/gallery/p81.jpg
     caption: Some conversations need a horizon.
     genre: landscape
