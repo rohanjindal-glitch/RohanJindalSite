@@ -1,6 +1,24 @@
 # Gallery order, captions and genres. Photos in images/gallery that are not listed here are added at the end automatically.
 # Genres: street, portrait, concerts, events, architecture, landscape, abstract
 photos:
+  - image: /images/gallery/p81.jpg
+    caption: Some conversations need a horizon.
+    genre: landscape
+  - image: /images/gallery/p82.jpg
+    caption: The water always knows the way around.
+    genre: landscape
+  - image: /images/gallery/p83.jpg
+    caption: The sun leaves slowly here.
+    genre: landscape
+  - image: /images/gallery/p84.jpg
+    caption: Every line on his face is a year that stayed.
+    genre: portrait
+  - image: /images/gallery/p85.jpg
+    caption: The weight others carry so we can travel light.
+    genre: street
+  - image: /images/gallery/p86.jpg
+    caption: On a train, everyone is somewhere else.
+    genre: street
   - image: /images/gallery/p13.webp
     caption: Feel everything. Let yourself be.
     genre: landscape
