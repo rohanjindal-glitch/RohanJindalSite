@@ -404,3 +404,11 @@ body[data-page="work"] ::selection{background:var(--sun);color:#141414}
 .w-win h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:.5rem 0 .7rem;max-width:22ch}
 .w-win p{font-size:.98rem;max-width:52ch}
 .w-star{font-size:clamp(5rem,12vw,9rem)}
+/* book: real cover, second edition */
+.cover-img{position:relative;aspect-ratio:1333/2000;transform:rotateY(-14deg);transform-style:preserve-3d;transition:transform 1s var(--ease);box-shadow:18px 22px 50px rgba(0,0,0,.28)}
+.cover-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(255,255,255,.08) 2.5%,transparent 6%);pointer-events:none}
+.cover-img:hover{transform:rotateY(0)}
+.cover-img img{width:100%;height:100%;object-fit:cover}
+.cover-ribbon{position:absolute;top:1.1rem;right:-.6rem;background:var(--accent);color:#fff;font-size:.62rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;padding:.45rem .9rem;box-shadow:0 8px 18px -8px rgba(255,77,26,.8)}
+.edition-badge{display:inline-block;margin-left:.8rem;padding:.25rem .7rem;border:1px solid var(--accent);color:var(--accent);border-radius:999px;letter-spacing:.16em}
+@media(max-width:560px){.edition-badge{display:block;width:max-content;margin:.6rem 0 0}}

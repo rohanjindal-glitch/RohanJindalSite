@@ -224,11 +224,13 @@
       const ch = BOOK.chapters || [];
       return `
       <section class="wrap book-hero">
-        <div class="book-cover rv"><div class="cover-art"><span>${esc(BOOK.title)}</span><i>Rohan Jindal</i></div></div>
+        <div class="book-cover rv">${BOOK.cover
+          ? `<div class="cover-img">${img(BOOK.cover, `${BOOK.title}, ${BOOK.edition || ""} cover`)}${BOOK.status ? `<span class="cover-ribbon">${esc(BOOK.status)}</span>` : ""}</div>`
+          : `<div class="cover-art"><span>${esc(BOOK.title)}</span><i>Rohan Jindal</i></div>`}</div>
         <div>
-          <p class="eyebrow rv">The book</p>
+          <p class="eyebrow rv">The book${BOOK.edition ? ` <span class="edition-badge">${esc(BOOK.edition)}${BOOK.status ? ` &middot; ${esc(BOOK.status)}` : ""}</span>` : ""}</p>
           <h1 class="rv" style="--d:.08s">${esc(BOOK.title)}</h1>
-          <p class="sub rv" style="--d:.12s">${esc(BOOK.subtitle)}</p>
+          <p class="sub rv" style="--d:.12s">${esc(BOOK.tagline || BOOK.subtitle)}</p>
           <div class="rv" style="--d:.18s">${BOOK.blurb.map(b => `<p>${esc(b)}</p>`).join("")}</div>
           <ul class="tags rv" style="--d:.24s">${BOOK.themes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
           ${BOOK.buyUrl ? `<a class="btn rv" style="--d:.3s" href="${BOOK.buyUrl}" target="_blank" rel="noopener">Get the book <span>&rarr;</span></a>` : ""}
