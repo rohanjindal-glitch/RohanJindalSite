@@ -8,8 +8,13 @@ window.BOOK = {
   edition: "Second edition",
   status: "Coming soon",
   blurb: [
-    "Written at sixteen, in a café, by someone trying to move on from what he couldn't say out loud.",
-    "It explores how friendships shift with unspoken feelings and changing paths, and how emotions blur and boundaries move until you have to decide whether to hold on or let go."
+    "Kabir Randhawa had always known what he wanted from life. Good grades, big dreams, and a future he had carefully planned.",
+    "Then came Naina Mittal.",
+    "What began with a few unexpected conversations slowly became a part of their everyday lives. Late-night calls, handwritten promises, stupid arguments, and a friendship neither of them quite knew how to define.",
+    "But growing up has a strange way of changing the things we thought would remain forever.",
+    "Set between the familiar streets of Chandigarh and the restless life of Mumbai, It’s Already Too Late is a story about first love, ambition, distance, and the little things we often take for granted.",
+    "Because sometimes, we have all the time in the world.",
+    "Until we don’t."
   ],
   themes: ["Love & tension", "Friendship", "Vulnerability", "Turning points", "Introspection"],
   buyUrl: "",
