@@ -1,0 +1,68 @@
+# The Work page (/work): studies, experience, certifications and posts.
+# Edit here or in the admin panel (Pages -> Work page).
+title: Code by day, camera by night.
+intro: I study Computer Science at Chandigarh University and Journalism at IGNOU, work behind the camera for the university, and build things with AI when nobody is watching.
+linkedin: https://www.linkedin.com/in/rohan-jindal-77733a381/
+
+stats:
+  - { value: "12", label: Certifications }
+  - { value: "1", label: Hackathon win }
+  - { value: "2", label: Degrees in progress }
+  - { value: "16", label: "Age I wrote my first novel" }
+
+highlight:
+  eyebrow: "Winner · Paytm Build for India AI Hackathon, Delhi Edition"
+  title: One hackathon. One crazy day. One win.
+  text: An 8-hour offline hackathon at the Paytm office in Noida. With my teammate Prachi Chhabra, I built an AI-driven solution to a real-world fintech problem and pitched it against the clock. We won.
+  tags: [AI, FinTech, Pitching, Teamwork]
+
+education:
+  - school: Chandigarh University
+    degree: Bachelor of Engineering, Computer Science
+    dates: Aug 2025 – May 2029
+  - school: Indira Gandhi National Open University (IGNOU), Delhi
+    degree: Bachelor of Arts, Journalism
+    dates: Jul 2025 – Jun 2028
+
+experience:
+  - role: Camera Operator
+    org: Chandigarh University
+    type: Internship
+    dates: Jan 2026 – Present
+    place: Mohali, India · On-site
+    text: Camera intern with the university's production crew, shooting events, campus life and fests.
+
+certifications:
+  - { name: "AI Agents and Agentic AI with Python & Generative AI", issuer: Vanderbilt University, date: Oct 2026, kind: tech, url: "https://www.coursera.org/account/accomplishments/verify/GT89QYCY168B" }
+  - { name: "Introduction to Generative AI with GPT", issuer: LinkedIn Learning, date: Oct 2025, kind: tech, url: "https://www.linkedin.com/learning/certificates/c8a7aa40a14534a4cb31d772127d9330318e39939f09a75787be14b35afdb68a/" }
+  - { name: "Programming Foundations with JavaScript, HTML and CSS", issuer: Duke University, date: Oct 2025, kind: tech, url: "https://www.coursera.org/account/accomplishments/records/WPFO6HJHDHNF" }
+  - { name: "Object Oriented Programming using Java", issuer: CodeChef, date: "", kind: tech, url: "https://www.codechef.com/certificates/public/ceabf07" }
+  - { name: "Database Management Systems", issuer: CodeChef, date: "", kind: tech, url: "https://www.codechef.com/certificates/public/44888a3" }
+  - { name: "Advanced Data Structures and Algorithms", issuer: CodeChef, date: "", kind: tech, url: "https://www.codechef.com/certificates/public/4858842" }
+  - { name: "Cameras, Exposure, and Photography", issuer: Michigan State University, date: May 2026, kind: creative, url: "https://www.coursera.org/account/accomplishments/records/VSE3X3C8KZ3K" }
+  - { name: "Portrait Photography", issuer: Chandigarh University, date: "", kind: creative, url: "" }
+  - { name: "Event Photography", issuer: "CU Fest, Chandigarh University", date: "", kind: creative, url: "" }
+  - { name: "Entrepreneurial Mindset: Build, Grow & Lead Your Own Venture", issuer: Chandigarh University, date: Oct 2026, kind: more, url: "https://www.coursera.org/account/accomplishments/records/0LWN0A8TL7WX" }
+  - { name: "Critical Enquiry and Research Methodology", issuer: Chandigarh University, date: Oct 2026, kind: more, url: "https://www.coursera.org/account/accomplishments/verify/BDTF3IVT2CAI" }
+  - { name: "Understanding India", issuer: Chandigarh University, date: Mar 2026, kind: more, url: "https://www.coursera.org/account/accomplishments/records/JX6CKG6CUH1B" }
+
+skills:
+  - group: Code
+    items: [Java, Python, JavaScript, HTML & CSS, Object-Oriented Programming, Data Structures, DBMS, Oracle Database]
+  - group: AI
+    items: [Agentic AI, Generative AI, GPT, Prompting]
+  - group: Camera
+    items: [Camera Operation, Event Photography, Portraits, Street Photography, Filmmaking & Direction, Visual Storytelling]
+  - group: Beyond
+    items: [Writing, Journalism, Entrepreneurship, Research, Business Development]
+
+posts:
+  - date: Oct 2026
+    title: Completed AI Agents and Agentic AI with Python & Generative AI
+    text: Finished Vanderbilt University's course on building AI agents with Python and generative AI.
+  - date: Sep 2026
+    title: Paytm Build for India AI Hackathon, Winner
+    text: Eight hours, one real fintech problem, one pitch, and a win at the Paytm office in Noida.
+  - date: May 2026
+    title: My first LinkedIn post
+    text: Completed Michigan State University's photography course, working through events, portraits, street photography, framing and visual storytelling.

@@ -94,3 +94,76 @@ collections:
               - { name: label, label: Label, widget: string }
               - { name: value, label: Text, widget: string }
           - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, quote] }
+      - name: work
+        label: Work page (studies, experience, certifications)
+        file: content/work.yml
+        fields:
+          - { name: title, label: Heading, widget: string }
+          - { name: intro, label: Intro, widget: text }
+          - { name: linkedin, label: LinkedIn profile link, widget: string }
+          - name: stats
+            label: Big numbers
+            label_singular: Number
+            widget: list
+            summary: "{{value}} {{label}}"
+            fields:
+              - { name: value, label: Number, widget: string }
+              - { name: label, label: Label, widget: string }
+          - name: highlight
+            label: Highlight card (the bright one)
+            widget: object
+            required: false
+            fields:
+              - { name: eyebrow, label: Small line on top, widget: string }
+              - { name: title, label: Headline, widget: string }
+              - { name: text, label: Text, widget: text }
+              - { name: tags, label: Tags, widget: list, required: false }
+          - name: education
+            label: Studies
+            label_singular: Degree
+            widget: list
+            summary: "{{degree}}, {{school}}"
+            fields:
+              - { name: school, label: School, widget: string }
+              - { name: degree, label: Degree, widget: string }
+              - { name: dates, label: Dates, widget: string }
+          - name: experience
+            label: Experience
+            label_singular: Role
+            widget: list
+            summary: "{{role}}, {{org}}"
+            fields:
+              - { name: role, label: Role, widget: string }
+              - { name: org, label: Organisation, widget: string }
+              - { name: type, label: "Type (Internship, Full-time…)", widget: string, required: false }
+              - { name: dates, label: Dates, widget: string }
+              - { name: place, label: Place, widget: string, required: false }
+              - { name: text, label: What you did, widget: text, required: false }
+          - name: certifications
+            label: Certifications
+            label_singular: Certification
+            widget: list
+            summary: "{{name}} ({{issuer}})"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: issuer, label: Issued by, widget: string }
+              - { name: date, label: Date, widget: string, required: false }
+              - { name: kind, label: Group, widget: select, options: [{ label: "Code & AI", value: tech }, { label: Camera, value: creative }, { label: Beyond, value: more }] }
+              - { name: url, label: Credential link, widget: string, required: false }
+          - name: skills
+            label: Skills
+            label_singular: Skill group
+            widget: list
+            summary: "{{group}}"
+            fields:
+              - { name: group, label: Group name, widget: string }
+              - { name: items, label: Skills, widget: list }
+          - name: posts
+            label: LinkedIn posts
+            label_singular: Post
+            widget: list
+            summary: "{{date}}: {{title}}"
+            fields:
+              - { name: date, label: Date, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Short summary, widget: text }

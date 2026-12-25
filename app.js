@@ -82,6 +82,64 @@
       </section>`;
     },
 
+    work() {
+      const W = window.WORK;
+      if (!W) return pages.notfound();
+      const KIND = { tech: "Code & AI", creative: "Camera", more: "Beyond" };
+      const ext = (url, label) => url ? `<a class="w-link" href="${esc(url)}" target="_blank" rel="noopener">${label} <span>&nearr;</span></a>` : "";
+      const certs = W.certifications.map((c, i) => `
+        <article class="w-cert k-${c.kind} rv" style="--d:${(i % 3) * .06}s" data-kind="${c.kind}">
+          <span class="w-kind">${KIND[c.kind]}</span>
+          <h3>${esc(c.name)}</h3>
+          <p>${esc(c.issuer)}${c.date ? ` &middot; ${esc(c.date)}` : ""}</p>
+          ${ext(c.url, "Verify")}
+        </article>`).join("");
+      const kinds = ["tech", "creative", "more"].filter(k => W.certifications.some(c => c.kind === k));
+      return `
+      <section class="wrap w-hero">
+        <p class="eyebrow rv">Work &amp; study</p>
+        <h1 class="rv" style="--d:.08s">${esc(W.title)}</h1>
+        <p class="w-intro rv" style="--d:.16s">${esc(W.intro)}</p>
+        <div class="w-cta rv" style="--d:.24s">
+          ${W.linkedin ? `<a class="w-btn" href="${esc(W.linkedin)}" target="_blank" rel="noopener">Connect on LinkedIn <span>&nearr;</span></a>` : ""}
+          <a class="w-btn ghost" href="#certs" data-jump>See certifications <span>&darr;</span></a>
+        </div>
+      </section>
+      ${W.stats.length ? `<section class="wrap w-stats">${W.stats.map((s, i) => `<div class="w-stat s${i % 4} rv" style="--d:${i * .08}s"><strong data-count="${esc(s.value)}">${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join("")}</section>` : ""}
+      ${W.highlight ? `<section class="wrap"><div class="w-win rv">
+        <span class="w-star" aria-hidden="true">&#9733;</span>
+        <p class="w-win-eyebrow">${esc(W.highlight.eyebrow)}</p>
+        <h2>${esc(W.highlight.title)}</h2>
+        <p>${esc(W.highlight.text)}</p>
+        ${W.highlight.tags.length ? `<div class="w-tags">${W.highlight.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+      </div></section>` : ""}
+      <section class="wrap w-two">
+        <div>
+          <h2 class="w-h rv">Studies</h2>
+          <ol class="w-line">${W.education.map((e, i) => `<li class="rv" style="--d:${i * .08}s"><span class="w-dates">${esc(e.dates)}</span><strong>${esc(e.degree)}</strong><em>${esc(e.school)}</em></li>`).join("")}</ol>
+        </div>
+        <div>
+          <h2 class="w-h rv">Experience</h2>
+          <ol class="w-line">${W.experience.map((e, i) => `<li class="rv" style="--d:${i * .08}s"><span class="w-dates">${esc(e.dates)}${e.type ? ` &middot; ${esc(e.type)}` : ""}</span><strong>${esc(e.role)}</strong><em>${esc(e.org)}${e.place ? ` &middot; ${esc(e.place)}` : ""}</em>${e.text ? `<p>${esc(e.text)}</p>` : ""}</li>`).join("")}</ol>
+        </div>
+      </section>
+      <section class="wrap" id="certs">
+        <div class="w-certs-head">
+          <h2 class="w-h rv">Certifications <sup>${W.certifications.length}</sup></h2>
+          <div class="w-filter rv" role="group" aria-label="Filter certifications">
+            <button class="on" data-kind="all">All</button>${kinds.map(k => `<button data-kind="${k}">${KIND[k]}</button>`).join("")}
+          </div>
+        </div>
+        <div class="w-certs">${certs}</div>
+      </section>
+      ${W.skills.length ? `<section class="wrap"><h2 class="w-h rv">Skills</h2><div class="w-skills">${W.skills.map((g, i) => `<div class="w-skill g${i % 4} rv" style="--d:${i * .06}s"><span class="eyebrow">${esc(g.group)}</span><div>${g.items.map(t => `<span>${esc(t)}</span>`).join("")}</div></div>`).join("")}</div></section>` : ""}
+      ${W.posts.length ? `<section class="wrap"><h2 class="w-h rv">From LinkedIn</h2><div class="w-posts">${W.posts.map((p, i) => `<a class="w-post rv" style="--d:${i * .08}s" href="${esc(W.linkedin ? W.linkedin.replace(/\/?$/, "/recent-activity/all/") : "#")}" target="_blank" rel="noopener"><span class="w-dates">${esc(p.date)}</span><strong>${esc(p.title)}</strong><p>${esc(p.text)}</p><span class="go">Read on LinkedIn &nearr;</span></a>`).join("")}</div></section>` : ""}
+      <section class="wrap w-end rv">
+        <p>Looking for a camera person, a teammate for the next hackathon, or someone who writes?</p>
+        ${W.linkedin ? `<a class="w-btn" href="${esc(W.linkedin)}" target="_blank" rel="noopener">Let's talk <span>&nearr;</span></a>` : ""}
+      </section>`;
+    },
+
     blog() {
       return `
       <section class="wrap page-head">
@@ -291,7 +349,7 @@
   document.querySelectorAll("img").forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute("src")) i.classList.add("img-failed"); });
 
   /* ---------- router ---------- */
-  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", about: "About", elsewhere: "Elsewhere" };
+  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", about: "About", work: "Work", elsewhere: "Elsewhere" };
 
   function route() {
     const [a, b] = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean);
@@ -315,7 +373,7 @@
       const g = GENRES.find(x => x.slug === b);
       if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
-    else if (["book", "about", "elsewhere"].includes(a)) html = pages[a]();
+    else if (["book", "about", "work", "elsewhere"].includes(a) && !b) html = pages[a]();
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
   }
@@ -345,6 +403,27 @@
     }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
     view.querySelectorAll(".rv").forEach(el => io.observe(el));
     view.querySelectorAll(".m-item").forEach(el => el.addEventListener("click", () => openLB(+el.dataset.i)));
+    // work page: count-up numbers, certificate filter, in-page jump
+    const counters = view.querySelectorAll("[data-count]");
+    if (counters.length) {
+      const cio = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        const el = e.target, to = parseInt(el.dataset.count, 10), suffix = el.dataset.count.replace(/^\d+/, "");
+        if (reduce || !to) return;
+        const t0 = performance.now(), dur = 1100;
+        const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suffix; if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }), { threshold: .6 });
+      counters.forEach(c => cio.observe(c));
+    }
+    view.querySelectorAll(".w-filter button").forEach(b => b.addEventListener("click", () => {
+      view.querySelectorAll(".w-filter button").forEach(x => x.classList.toggle("on", x === b));
+      view.querySelectorAll(".w-cert").forEach(c => c.classList.toggle("hide", b.dataset.kind !== "all" && c.dataset.kind !== b.dataset.kind));
+    }));
+    view.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault(); const t = document.querySelector(a.getAttribute("href")); if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    }));
   }
 
   const heroScroll = () => {

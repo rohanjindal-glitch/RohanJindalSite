@@ -10,7 +10,7 @@ window.SITE = {
   hero: "/images/gallery/p5.webp",
   links: [
     { label: "Instagram", handle: "@rohn.photo", url: "https://www.instagram.com/rohn.photo/", note: "Street frames, travel, and the occasional story. Until color." },
-    { label: "LinkedIn", handle: "Rohan Jindal", url: "", note: "Work, projects and professional updates." },
+    { label: "LinkedIn", handle: "Rohan Jindal", url: "https://www.linkedin.com/in/rohan-jindal-77733a381/", note: "Studies, certifications and professional updates." },
     { label: "Linktree", handle: "rohan.jindal", url: "https://linktr.ee/rohan.jindal", note: "Everything in one place." }
   ]
 };

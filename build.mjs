@@ -130,6 +130,29 @@ let ABOUT = null;
   }
 }
 
+// Work page: content/work.yml
+let WORK = null;
+{
+  const f = path.join(ROOT, "content/work.yml");
+  if (fs.existsSync(f)) {
+    try { WORK = YAML.parse(fs.readFileSync(f, "utf8")) || null; }
+    catch (e) { fail(`content/work.yml is not valid (${e.message.split("\n")[0]})`); }
+    if (WORK) {
+      const list = k => (Array.isArray(WORK[k]) ? WORK[k].filter(Boolean) : []);
+      WORK = {
+        title: String(WORK.title || "Work"), intro: String(WORK.intro || ""), linkedin: String(WORK.linkedin || ""),
+        stats: list("stats").filter(s => s.value && s.label).map(s => ({ value: String(s.value), label: String(s.label) })),
+        highlight: WORK.highlight && WORK.highlight.title ? { eyebrow: String(WORK.highlight.eyebrow || ""), title: String(WORK.highlight.title), text: String(WORK.highlight.text || ""), tags: (WORK.highlight.tags || []).map(String) } : null,
+        education: list("education").map(e => ({ school: String(e.school || ""), degree: String(e.degree || ""), dates: String(e.dates || "") })),
+        experience: list("experience").map(e => ({ role: String(e.role || ""), org: String(e.org || ""), type: String(e.type || ""), dates: String(e.dates || ""), place: String(e.place || ""), text: String(e.text || "") })),
+        certifications: list("certifications").filter(c => c.name).map(c => ({ name: String(c.name), issuer: String(c.issuer || ""), date: String(c.date || ""), kind: ["tech", "creative"].includes(c.kind) ? c.kind : "more", url: String(c.url || "") })),
+        skills: list("skills").filter(s => s.group).map(s => ({ group: String(s.group), items: (s.items || []).map(String) })),
+        posts: list("posts").filter(p => p.title).map(p => ({ date: String(p.date || ""), title: String(p.title), text: String(p.text || "") }))
+      };
+    }
+  }
+}
+
 const galleryDir = path.join(ROOT, "images/gallery");
 const galleryFiles = fs.readdirSync(galleryDir).filter(f => IMAGE_EXT.test(f));
 let galleryCfg = { photos: [] };
@@ -177,7 +200,7 @@ const fmtDate = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { da
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "content"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\nwindow.ABOUT = ${JSON.stringify(ABOUT)};\n`);
+fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\nwindow.ABOUT = ${JSON.stringify(ABOUT)};\nwindow.WORK = ${JSON.stringify(WORK)};\n`);
 fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
 fs.writeFileSync(path.join(OUT, "content/posts.js"),
   `window.POSTS = ${JSON.stringify(POSTS.map(({ file, ...p }) => p))};\n` +
@@ -350,6 +373,12 @@ if (ABOUT) add("/about", {
   desc: "Rohan Jindal is a writer and photographer from Chandigarh who wrote his first novel, It's Already Too Late, at sixteen. " + ABOUT.intro,
   image: ABOUT.photo || SITE.hero,
   html: `<h1>${esc(ABOUT.title)}</h1><p>${esc(ABOUT.intro)}</p><ul>${ABOUT.facts.map(x => `<li>${esc(x.label)}: ${esc(x.value)}</li>`).join("")}</ul>${ABOUT.html}${ABOUT.quote ? `<blockquote>${esc(ABOUT.quote)}</blockquote>` : ""}`
+});
+if (WORK) add("/work", {
+  title: "Work — Rohan Jindal: studies, experience and certifications",
+  desc: ("Rohan Jindal, Computer Science student at Chandigarh University, camera operator and AI hackathon winner. " + WORK.intro).slice(0, 200),
+  image: SITE.hero,
+  html: `<h1>${esc(WORK.title)}</h1><p>${esc(WORK.intro)}</p>${WORK.highlight ? `<h2>${esc(WORK.highlight.eyebrow)}</h2><p>${esc(WORK.highlight.text)}</p>` : ""}<h2>Education</h2><ul>${WORK.education.map(e => `<li>${esc(e.degree)}, ${esc(e.school)} (${esc(e.dates)})</li>`).join("")}</ul><h2>Experience</h2><ul>${WORK.experience.map(e => `<li>${esc(e.role)}, ${esc(e.org)} (${esc(e.dates)})</li>`).join("")}</ul><h2>Certifications</h2><ul>${WORK.certifications.map(c => `<li>${esc(c.name)} — ${esc(c.issuer)}</li>`).join("")}</ul><h2>Skills</h2><p>${esc(WORK.skills.flatMap(s => s.items).join(", "))}</p>`
 });
 add("/elsewhere", {
   title: "Elsewhere — Rohan Jindal", desc: "Find Rohan Jindal on Instagram, LinkedIn and Linktree.", image: SITE.hero,
