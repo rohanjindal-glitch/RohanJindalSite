@@ -392,6 +392,15 @@ add("/elsewhere", {
   html: `<h1>Find me out there</h1><ul>${SITE.links.filter(l => l.url).map(l => `<li><a href="${esc(l.url)}">${esc(l.label)} — ${esc(l.handle)}</a></li>`).join("")}</ul>`
 });
 
+add("/postcard", {
+  title: "Send a postcard — Rohan Jindal", desc: "Pick one of Rohan Jindal's street photographs, write a note, and send it to someone as a postcard.", image: PHOTOS[0] ? PHOTOS[0].src : SITE.hero,
+  html: `<h1>Send a postcard</h1><p>Pick one of my photographs, write a few lines, and send it to someone as a link.</p>`
+});
+for (const ph of PHOTOS) add("/postcard/" + ph.src.split("/").pop().replace(/\.\w+$/, ""), {
+  title: "A postcard for you — Rohan Jindal", desc: "Someone sent you a postcard: " + (ph.title || "a photograph by Rohan Jindal") + " Tap to read it.", image: ph.src, nosite: true,
+  html: `<h1>A postcard for you</h1><img src="${ph.src}" alt="${esc(ph.title || "Photograph by Rohan Jindal")}">`
+});
+
 function headFor(pg) {
   const url = BASE + (pg.route === "/" ? "/" : pg.route);
   const img = abs(pg.image);
@@ -408,6 +417,7 @@ function headFor(pg) {
     `<meta property="og:description" content="${esc(pg.desc)}">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${img}">`,
+    ...(pg.nosite ? [`<meta name="robots" content="noindex">`] : []),
     `<meta name="twitter:card" content="summary_large_image">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`
   ].join("\n");
@@ -426,7 +436,7 @@ fs.writeFileSync(path.join(OUT, "404.html"), render({ route: "/404", title: "Not
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  pages.map(pg => `  <url><loc>${BASE}${pg.route === "/" ? "/" : pg.route}</loc><lastmod>${pg.date || today}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
+  pages.filter(pg => !pg.nosite).map(pg => `  <url><loc>${BASE}${pg.route === "/" ? "/" : pg.route}</loc><lastmod>${pg.date || today}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /stories\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
 const mb = n => (n / 1048576).toFixed(1) + " MB";

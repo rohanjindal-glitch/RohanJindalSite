@@ -205,6 +205,49 @@
       </article>`;
     },
 
+    postcard(id) {
+      const q = new URLSearchParams(location.search);
+      const to = (q.get("to") || "").slice(0, 40), msg = (q.get("m") || "").slice(0, 280), from = (q.get("from") || "").slice(0, 40);
+      const ph = PHOTOS.find(p => pid(p) === id);
+      if (id && !ph) return pages.notfound();
+      if (ph && msg) return `
+      <section class="wrap pc-view">
+        <p class="eyebrow rv">${to ? "A postcard for " + esc(to) : "Someone sent you a postcard"}</p>
+        <h1 class="rv" style="--d:.06s">${from ? esc(from) + " sent you this." : "This one is for you."}</h1>
+        ${pcCard(ph, to, msg, from, true, q.get("d"))}
+        <p class="pc-hint rv" style="--d:.2s">Tap the card to turn it over</p>
+        <div class="pc-actions rv" style="--d:.24s"><a class="btn" href="/postcard/${pid(ph)}">Send one back <span>&rarr;</span></a><a class="btn ghost" href="/photography">See the photographs</a></div>
+      </section>`;
+      const pick = ph || PHOTOS[0];
+      return `
+      <section class="wrap page-head">
+        <p class="eyebrow rv">Postcards</p>
+        <h1 class="rv" style="--d:.08s">Send a postcard</h1>
+        <p class="lede rv" style="--d:.16s">Pick one of my photographs, write a few lines, and send it to someone as a link.</p>
+      </section>
+      <section class="wrap pc-make" data-id="${pid(pick)}">
+        <div class="pc-left">
+          ${pcCard(pick, "", "", "", false)}
+          <form class="pc-form" autocomplete="off">
+            <label>To<input name="to" maxlength="40" placeholder="Their name"></label>
+            <label>Your note<textarea name="m" maxlength="280" rows="4" placeholder="Saw this and thought of you."></textarea><small class="pc-count">280</small></label>
+            <label>From<input name="from" maxlength="40" placeholder="Your name"></label>
+            <button class="btn" type="submit">Make my postcard <span>&rarr;</span></button>
+            <div class="pc-done" hidden>
+              <p class="eyebrow">Your postcard is ready</p>
+              <input class="pc-link" readonly aria-label="Postcard link">
+              <div class="pc-share"><button type="button" class="btn" data-act="copy">Copy link</button><a class="btn ghost" data-act="wa" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn ghost" data-act="share" hidden>Share</button></div>
+              <small class="muted">Anyone with the link can read the note.</small>
+            </div>
+          </form>
+        </div>
+        <div class="pc-pick">
+          <p class="eyebrow">Choose a photograph</p>
+          <div class="pc-grid">${PHOTOS.map(p => `<button type="button" class="pc-thumb${p === pick ? " on" : ""}" data-id="${pid(p)}" aria-label="${esc(p.title || "Photograph")}">${img(p.src, "")}</button>`).join("")}</div>
+        </div>
+      </section>`;
+    },
+
     photography(genre) {
       const g = GENRES.find(x => x.slug === genre);
       if (genre && !g) return pages.notfound();
@@ -218,6 +261,7 @@
       </section>
       <nav class="wrap pills rv" style="--d:.2s" aria-label="Photo genres">${pills}</nav>
       <section class="wrap-wide"><div class="masonry" id="masonry">${gridHTML(genre)}</div></section>
+      <section class="wrap pc-promo rv"><p>Like one of these? <a href="/postcard">Send it to someone as a postcard &rarr;</a></p></section>
       <section class="wrap cta rv"><p>More on Instagram</p><a class="btn" href="${S.links[0].url}" target="_blank" rel="noopener">${esc(S.links[0].handle)} <span>&rarr;</span></a></section>`;
     },
 
@@ -289,6 +333,23 @@
   };
 
   let shown = PHOTOS;
+  const pid = p => p.src.split("/").pop().replace(/\.\w+$/, "");
+  const nl = s => esc(s).replace(/\n/g, "<br>");
+  function pcCard(ph, to, msg, from, view, sent) {
+    const sd = sent && /^\d{4}-\d{2}-\d{2}$/.test(sent) ? new Date(sent + "T12:00:00") : new Date();
+    const d = sd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    return `<div class="pc rv${view ? " pc-flip" : ""}" style="--d:.12s"${view ? ' role="button" tabindex="0" aria-label="Turn the postcard over"' : ""}><div class="pc-in">
+      <div class="pc-front">${img(ph.src, ph.title || "Photograph by Rohan Jindal")}<span class="pc-credit">Photograph by Rohan Jindal</span></div>
+      <div class="pc-back">
+        <div class="pc-msg"><p class="pc-to">${to ? "Dear " + esc(to) + "," : "Dear you,"}</p><p class="pc-body">${msg ? nl(msg) : "Saw this and thought of you."}</p><p class="pc-from">${from ? "— " + esc(from) : ""}</p></div>
+        <div class="pc-side">
+          <div class="pc-stamp">${img(ph.src, "")}</div>
+          <div class="pc-mark"><span>ROHANJINDAL.IN</span><b>${d}</b></div>
+          <div class="pc-lines"><i>${esc(ph.title || "From my camera")}</i><i></i><i></i></div>
+        </div>
+      </div>
+    </div></div>`;
+  }
   function gridHTML(genre) {
     shown = genre ? PHOTOS.filter(p => p.genre === genre) : PHOTOS;
     return shown.map((p, i) => `<figure class="m-item rv" data-i="${i}">${img(p.src, p.title || "Photograph " + (i + 1))}${p.title ? `<figcaption>${esc(p.title)}</figcaption>` : ""}</figure>`).join("");
@@ -352,7 +413,7 @@
   document.querySelectorAll("img").forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute("src")) i.classList.add("img-failed"); });
 
   /* ---------- router ---------- */
-  const TITLES = { blog: "Writing", photography: "Photography", book: "Book", about: "About", work: "Work", elsewhere: "Elsewhere" };
+  const TITLES = { postcard: "Send a postcard", blog: "Writing", photography: "Photography", book: "Book", about: "About", work: "Work", elsewhere: "Elsewhere" };
 
   function route() {
     const [a, b] = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean);
@@ -376,6 +437,7 @@
       const g = GENRES.find(x => x.slug === b);
       if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
+    else if (a === "postcard") { html = pages.postcard(b); if (b && new URLSearchParams(location.search).get("m")) title = "A postcard for you — Rohan Jindal"; }
     else if (["book", "about", "work", "elsewhere"].includes(a) && !b) html = pages[a]();
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
@@ -400,6 +462,61 @@
   /* ---------- reveal, parallax, lightbox ---------- */
   let io;
   function bind() {
+    // postcards
+    view.querySelectorAll(".pc-flip").forEach(c => {
+      const t = () => c.classList.toggle("flipped");
+      c.addEventListener("click", t);
+      c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+      if (!reduce) setTimeout(() => c.classList.add("flipped"), 1600);
+    });
+    const mk = view.querySelector(".pc-make");
+    if (mk) {
+      const card = mk.querySelector(".pc"), form = mk.querySelector(".pc-form"), done = mk.querySelector(".pc-done");
+      const setText = () => {
+        const f = new FormData(form), to = String(f.get("to") || "").trim(), m = String(f.get("m") || ""), fr = String(f.get("from") || "").trim();
+        card.querySelector(".pc-to").textContent = to ? `Dear ${to},` : "Dear you,";
+        card.querySelector(".pc-body").innerHTML = m.trim() ? nl(m) : "Saw this and thought of you.";
+        card.querySelector(".pc-from").textContent = fr ? "— " + fr : "";
+        mk.querySelector(".pc-count").textContent = 280 - m.length;
+        done.hidden = true;
+      };
+      form.addEventListener("input", setText);
+      form.addEventListener("focusin", () => card.classList.add("flipped"));
+      card.addEventListener("click", () => card.classList.toggle("flipped"));
+      mk.querySelectorAll(".pc-thumb").forEach(b => b.addEventListener("click", () => {
+        const ph = PHOTOS.find(p => pid(p) === b.dataset.id);
+        mk.dataset.id = b.dataset.id;
+        mk.querySelectorAll(".pc-thumb.on").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        card.querySelector(".pc-front img").src = u(ph.src);
+        card.querySelector(".pc-stamp img").src = u(ph.src);
+        card.querySelector(".pc-lines i").textContent = ph.title || "From my camera";
+        card.classList.remove("flipped");
+        history.replaceState(null, "", "/postcard/" + b.dataset.id);
+        done.hidden = true;
+        if (innerWidth < 900) card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }));
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const f = new FormData(form), q = new URLSearchParams();
+        for (const k of ["to", "m", "from"]) { const v = String(f.get(k) || "").trim(); if (v) q.set(k, v); }
+        if (!q.get("m")) { form.querySelector("textarea").focus(); return; }
+        q.set("d", new Date().toISOString().slice(0, 10));
+        const link = `${location.origin}/postcard/${mk.dataset.id}?${q}`;
+        const text = `${q.get("from") || "Someone"} sent you a postcard: ${link}`;
+        done.hidden = false;
+        done.querySelector(".pc-link").value = link;
+        done.querySelector('[data-act="wa"]').href = "https://wa.me/?text=" + encodeURIComponent(text);
+        const sh = done.querySelector('[data-act="share"]');
+        if (navigator.share) { sh.hidden = false; sh.onclick = () => navigator.share({ title: "A postcard for you", text: `${q.get("from") || "Someone"} sent you a postcard`, url: link }).catch(() => {}); }
+        done.querySelector('[data-act="copy"]').onclick = ev => {
+          const btn = ev.currentTarget, ok = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy link", 1800); };
+          if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, () => { done.querySelector(".pc-link").select(); });
+          else { done.querySelector(".pc-link").select(); document.execCommand("copy"); ok(); }
+        };
+        done.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      });
+    }
     // soundtrack: load the Spotify player only when tapped
     view.querySelectorAll(".sound-play").forEach(btn => btn.addEventListener("click", () => {
       const box = btn.parentElement;
@@ -459,9 +576,12 @@
     lbImg.src = u(shown[cur].src);
     lbImg.alt = shown[cur].title || "";
     lbCount.textContent = `${cur + 1} / ${shown.length}${shown[cur].title ? " — " + shown[cur].title : ""}`;
+    lbPost.href = "/postcard/" + pid(shown[cur]);
   }
   function openLB(i) { showLB(i); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); document.body.classList.add("lock"); }
   function closeLB() { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); document.body.classList.remove("lock"); }
+  const lbPost = lb.querySelector(".lb-post");
+  lbPost.addEventListener("click", closeLB);
   lb.querySelector(".lb-close").onclick = closeLB;
   lb.querySelector(".lb-prev").onclick = () => showLB(cur - 1);
   lb.querySelector(".lb-next").onclick = () => showLB(cur + 1);
