@@ -234,7 +234,7 @@
           <p class="sub rv" style="--d:.12s">${esc(BOOK.tagline || BOOK.subtitle)}</p>
           <div class="book-blurb rv" style="--d:.18s">${BOOK.blurb.map(b => `<p>${esc(b)}</p>`).join("")}</div>
           <ul class="tags rv" style="--d:.24s">${BOOK.themes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-          ${BOOK.buyUrl ? `<a class="btn rv" style="--d:.3s" href="${BOOK.buyUrl}" target="_blank" rel="noopener">Get the book <span>&rarr;</span></a>` : ""}
+          ${BOOK.buyUrl ? `<a class="btn rv" style="--d:.3s" href="${BOOK.buyUrl}" target="_blank" rel="noopener">Read the book <span>&rarr;</span></a>` : ""}
         </div>
       </section>
       <section class="wrap-narrow">

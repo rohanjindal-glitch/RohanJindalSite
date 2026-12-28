@@ -368,7 +368,7 @@ for (const g of USED_GENRES) {
   });
 }
 add("/book", {
-  title: `${BOOK.title} — a book by Rohan Jindal${BOOK.edition ? ` (${BOOK.edition}, ${(BOOK.status || "").toLowerCase()})` : ""}`, desc: plain((BOOK.tagline ? BOOK.tagline + " " : "") + BOOK.blurb.join(" ")).slice(0, 160), image: BOOK.cover || SITE.hero,
+  title: `${BOOK.title} — a book by Rohan Jindal${BOOK.edition ? ` (${[BOOK.edition, (BOOK.status || "").toLowerCase()].filter(Boolean).join(", ")})` : ""}`, desc: plain((BOOK.tagline ? BOOK.tagline + " " : "") + BOOK.blurb.join(" ")).slice(0, 160), image: BOOK.cover || SITE.hero,
   html: `<h1>${esc(BOOK.title)}</h1>${BOOK.blurb.map(b => `<p>${esc(b)}</p>`).join("")}`
 });
 (BOOK.chapters || []).forEach((c, i) => add("/book/" + i, {

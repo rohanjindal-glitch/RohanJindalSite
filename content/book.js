@@ -6,7 +6,7 @@ window.BOOK = {
   tagline: "Some apologies arrive after the goodbye.",
   cover: "/images/book/cover-second-edition.jpg",
   edition: "Second edition",
-  status: "Coming soon",
+  status: "",
   blurb: [
     "Kabir Randhawa had always known what he wanted from life. Good grades, big dreams, and a future he had carefully planned.",
     "Then came Naina Mittal.",
@@ -17,7 +17,7 @@ window.BOOK = {
     "Until we don’t."
   ],
   themes: ["Love & tension", "Friendship", "Vulnerability", "Turning points", "Introspection"],
-  buyUrl: "",
+  buyUrl: "https://amzn.in/d/05APM0Jz",
   chapters: [
     // { title: "Chapter One", body: `Paragraph one.\n\nParagraph two.` }
   ]
