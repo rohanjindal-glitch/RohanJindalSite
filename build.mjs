@@ -228,8 +228,8 @@ async function compress(file) {
   before += orig;
   if (!/\.(jpe?g|png|webp)$/i.test(file)) { fs.copyFileSync(file, out); after += orig; return; }
   try {
-    let img = sharp(file).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true });
-    if (/\.jpe?g$/i.test(file)) img = img.jpeg({ quality: 80, mozjpeg: true });
+    let img = sharp(file).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).keepIccProfile();
+    if (/\.jpe?g$/i.test(file)) img = img.jpeg({ quality: 88, mozjpeg: true });
     else if (/\.png$/i.test(file)) img = img.png({ compressionLevel: 9, palette: true });
     else img = img.webp({ quality: 80 });
     const buf = await img.toBuffer();
