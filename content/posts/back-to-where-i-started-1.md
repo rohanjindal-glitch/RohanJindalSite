@@ -6,6 +6,13 @@ part: 1
 highlight: I had stopped at their shop for a photograph. By the time I left Mumbai, I had someone there who wanted to hear from me again.
 excerpt: An RAC berth shared with a stranger, a bungalow hostel guarded by a cat, bats at Jogger's Park, and a couple who have sold flowers together for fifty years.
 cover: /images/gallery/p124.jpg
+cover_focus: ''
+soundtrack:
+  - url: https://open.spotify.com/track/5uYQ7Xidxe20DBvJHYspZH?si=228b454c08b94307
+    title: Naina Banjare
+    artist: Arijit Singh
+    note: ''
+draft: false
 ---
 
 Chandigarh to Mumbai to Ahmedabad to Udaipur, then Delhi, Sirhind, and home. This December I did the loop I promised at the end of [A Ticket to Ahmedabad](/series/a-ticket-to-ahmedabad): a concert in Mumbai, cricket in Ahmedabad, the lakes of Udaipur. On the way I took almost every kind of transport there is. This is the first part.
@@ -85,4 +92,3 @@ We talked about India, politics, sports, languages, and everything we liked and 
 We played UNO and went to Naturals for fruit ice cream. We spoke English almost the entire time, each of us apparently assuming the others didn't understand Hindi. Only towards the end of our stay did we discover that all three of us could, and finally switched.
 
 That morning I had walked into the dorm hoping to meet people and barely spoken to anyone. By the end of the evening, I had two friends I would spend most of the next two days with.
-
