@@ -414,3 +414,22 @@ body[data-page="work"] ::selection{background:var(--sun);color:#141414}
 @media(max-width:560px){.edition-badge{display:block;width:max-content;margin:.6rem 0 0}}
 .book-blurb p{margin-bottom:.9rem}
 .book-blurb p:last-child{font-family:var(--serif);font-style:italic;font-size:1.6rem;line-height:1.3;color:var(--accent);margin-top:.4rem}
+/* ---------- soundtrack card ---------- */
+.sound{margin-top:clamp(2rem,4vw,3rem);margin-bottom:clamp(2rem,4vw,3rem)}
+.sound .eyebrow{margin-bottom:.9rem}
+.sound-t{border:1px solid var(--line);border-radius:14px;margin-bottom:.8rem;overflow:hidden;transition:border-color .4s var(--ease)}
+.sound-t:hover{border-color:var(--accent)}
+.sound-play{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:1.1rem;padding:.9rem 1.1rem;cursor:pointer}
+.sound-play:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.disc{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 18%,#111 19% 23%,#1d1d1d 24% 100%);box-shadow:inset 0 0 0 4px #111,inset 0 0 0 5px #333;position:relative}
+.disc::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
+.sound-t:hover .disc,.sound-t.on .disc{animation:discspin 2.4s linear infinite}
+@keyframes discspin{to{transform:rotate(360deg)}}
+.sound-txt{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.sound-txt b{font-family:var(--serif);font-weight:400;font-size:1.3rem}
+.sound-txt i{font-style:normal;font-size:.8rem;color:var(--muted)}
+.sound-txt small{font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--muted);margin-top:.2rem}
+.sound-go{flex:none;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.sound-t.on .sound-go{visibility:hidden}
+.sound-frame{display:block;width:calc(100% - 1.2rem);margin:0 .6rem .6rem;border:0;border-radius:12px;overflow:hidden;background:transparent}
+@media(prefers-reduced-motion:reduce){.sound-t:hover .disc,.sound-t.on .disc{animation:none}}

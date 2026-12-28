@@ -42,6 +42,18 @@ collections:
       - { name: excerpt, label: "Teaser (one line shown in the post list and link previews)", widget: text, required: false }
       - { name: cover, label: Cover photo, widget: image, required: false, media_folder: /images/posts, public_folder: /images/posts }
       - { name: cover_focus, label: "Cover crop focus (for story images)", widget: select, required: false, options: [left, center, right, top, bottom], hint: "Only needed if the story image cuts off the important part of the photo" }
+      - name: soundtrack
+        label: "Soundtrack (optional)"
+        label_singular: Song
+        widget: list
+        required: false
+        hint: "Songs shown as a Playing while I wrote this card. In Spotify: Share, Copy song link, paste it here."
+        summary: "{{title}} — {{artist}}"
+        fields:
+          - { name: url, label: Spotify link, widget: string }
+          - { name: title, label: Song name, widget: string, required: false }
+          - { name: artist, label: Artist, widget: string, required: false }
+          - { name: note, label: "Short note (optional)", widget: string, required: false }
       - { name: draft, label: "Draft (hide from the site)", widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list] }
 

@@ -6,6 +6,15 @@ part: 2
 highlight: A person could simply be nice to another person, without the gesture having to mean something romantic.
 excerpt: Kala Ghoda, a chance meeting in Colaba, Raat Bhar on an auto ride, a door held open on Chapel Road, eight hours of Sunburn, and a night that never ended.
 cover: /images/gallery/p115.jpg
+soundtrack:
+  - url: https://open.spotify.com/track/3ctaMit7CuiHIPVYrRvm15
+    title: Raat Bhar
+    artist: Arijit Singh, Shreya Ghoshal
+    note: The auto ride back to the bungalow, three of us squeezed in.
+  - url: https://open.spotify.com/track/7BKLCZ1jbUBVqRi2FVlTVw
+    title: Closer
+    artist: The Chainsmokers, Halsey
+    note: For eight hours of Sunburn at Mahalaxmi Racecourse.
 ---
 
 ## The other side of Bombay

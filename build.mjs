@@ -65,8 +65,15 @@ for (const file of fs.readdirSync(path.join(ROOT, "content/posts")).filter(f => 
   const part = fm.part === undefined || fm.part === null || fm.part === "" ? null : Number(fm.part);
   if (part !== null && !(Number.isInteger(part) && part > 0)) fail(`${file}: part must be a whole number like 1, 2, 3`);
   if (part !== null && !series) fail(`${file}: has a part number but no series name`);
+  const soundtrack = (Array.isArray(fm.soundtrack) ? fm.soundtrack : fm.soundtrack ? [fm.soundtrack] : []).map((t, n) => {
+    const s = typeof t === "string" ? { url: t } : t || {};
+    const mm = String(s.url || "").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]{22})/);
+    if (!mm) fail(`${file}: soundtrack ${n + 1} needs a Spotify link like https://open.spotify.com/track/...`);
+    return { kind: mm[1], id: mm[2], title: String(s.title || "").trim(), artist: String(s.artist || "").trim(), note: String(s.note || "").trim() };
+  });
   POSTS.push({
     file,
+    soundtrack,
     slug,
     title: String(fm.title || ""),
     date,

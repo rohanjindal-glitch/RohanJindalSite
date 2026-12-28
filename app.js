@@ -196,6 +196,7 @@
           <h1 class="rv" style="--d:.08s">${esc(p.title)}</h1>
         </header>
         ${p.cover ? `<figure class="post-cover rv" style="--d:.16s">${img(p.cover, p.title)}</figure>` : ""}
+        ${(p.soundtrack || []).length ? `<aside class="wrap-narrow sound rv" aria-label="Soundtrack"><p class="eyebrow">Playing while I wrote this</p>${p.soundtrack.map(t => `<div class="sound-t"><button class="sound-play" data-kind="${t.kind}" data-id="${t.id}" aria-label="Play ${esc(t.title || "this track")} on Spotify"><span class="disc" aria-hidden="true"></span><span class="sound-txt"><b>${esc(t.title || "Listen on Spotify")}</b>${t.artist ? `<i>${esc(t.artist)}</i>` : ""}${t.note ? `<small>${esc(t.note)}</small>` : ""}</span><span class="sound-go">Play &#9656;</span></button></div>`).join("")}</aside>` : ""}
         <div class="wrap-narrow prose">${p.html}</div>
         <footer class="wrap-narrow post-foot">
           ${nextBlock}
@@ -399,6 +400,20 @@
   /* ---------- reveal, parallax, lightbox ---------- */
   let io;
   function bind() {
+    // soundtrack: load the Spotify player only when tapped
+    view.querySelectorAll(".sound-play").forEach(btn => btn.addEventListener("click", () => {
+      const box = btn.parentElement;
+      box.classList.add("on");
+      const f = document.createElement("iframe");
+      f.src = `https://open.spotify.com/embed/${btn.dataset.kind}/${btn.dataset.id}?utm_source=generator`;
+      f.height = btn.dataset.kind === "track" ? "152" : "352";
+      f.setAttribute("scrolling", "no");
+      f.loading = "lazy";
+      f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      f.title = btn.getAttribute("aria-label");
+      f.className = "sound-frame";
+      box.appendChild(f);
+    }, { once: true }));
     if (io) io.disconnect();
     io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); }
