@@ -486,3 +486,8 @@ body[data-page="work"] ::selection{background:var(--sun);color:#141414}
 @media(max-width:900px){.pc-make{grid-template-columns:1fr}.pc-left{position:static}.pc-grid{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:560px){.pc-grid{grid-template-columns:repeat(4,1fr)}.pc-back{grid-template-columns:1.5fr 1fr}.pc-lines i:not(:first-child){display:none}}
 @media(prefers-reduced-motion:reduce){.pc-in{transition:none}}
+.pc-note{max-width:720px;width:100%;margin-top:2rem;padding:1.6rem 1.8rem;background:#fbf8f1;color:#1d1a16;border:1px solid #e8e0d2;text-align:left;font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.55;overflow-wrap:anywhere}
+.pc-note[hidden]{display:none}
+.pc-note .eyebrow{font-style:normal;margin-bottom:.8rem;color:#8a7f70}
+.pc-note-to{margin-bottom:.4rem}
+.pc-note-from{text-align:right;margin-top:.6rem}

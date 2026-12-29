@@ -216,7 +216,8 @@
         <h1 class="rv" style="--d:.06s">${from ? esc(from) + " sent you this." : "This one is for you."}</h1>
         ${pcCard(ph, to, msg, from, true, q.get("d"))}
         <p class="pc-hint rv" style="--d:.2s">Tap the card to turn it over</p>
-        <div class="pc-actions rv" style="--d:.24s"><a class="btn" href="/postcard/${pid(ph)}">Send one back <span>&rarr;</span></a><a class="btn ghost" href="/photography">See the photographs</a></div>
+        <div class="pc-note" hidden><p class="eyebrow">The full note</p><p class="pc-note-to">${to ? "Dear " + esc(to) + "," : "Dear you,"}</p><p>${nl(msg)}</p>${from ? `<p class="pc-note-from">— ${esc(from)}</p>` : ""}</div>
+        <div class="pc-actions rv" style="--d:.24s"><a class="btn" href="/postcard/${pid(ph)}${from ? "?reply=" + encodeURIComponent(from) : ""}">Send one back <span>&rarr;</span></a><a class="btn ghost" href="/photography">See the photographs</a></div>
       </section>`;
       const pick = ph || PHOTOS[0];
       return `
@@ -229,7 +230,7 @@
         <div class="pc-left">
           ${pcCard(pick, "", "", "", false)}
           <form class="pc-form" autocomplete="off">
-            <label>To<input name="to" maxlength="40" placeholder="Their name"></label>
+            <label>To<input name="to" maxlength="40" placeholder="Their name" value="${esc((q.get("reply") || "").slice(0, 40))}"></label>
             <label>Your note<textarea name="m" maxlength="280" rows="4" placeholder="Saw this and thought of you."></textarea><small class="pc-count">280</small></label>
             <label>From<input name="from" maxlength="40" placeholder="Your name"></label>
             <button class="btn" type="submit">Make my postcard <span>&rarr;</span></button>
@@ -335,6 +336,13 @@
   let shown = PHOTOS;
   const pid = p => p.src.split("/").pop().replace(/\.\w+$/, "");
   const nl = s => esc(s).replace(/\n/g, "<br>");
+  function pcFit(card) {
+    const body = card && card.querySelector(".pc-body"); if (!body) return false;
+    body.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(body).fontSize);
+    while (body.scrollHeight > body.clientHeight + 1 && fs > 10) { fs -= 0.5; body.style.fontSize = fs + "px"; }
+    return body.scrollHeight > body.clientHeight + 1;
+  }
   function pcCard(ph, to, msg, from, view, sent) {
     const sd = sent && /^\d{4}-\d{2}-\d{2}$/.test(sent) ? new Date(sent + "T12:00:00") : new Date();
     const d = sd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -468,6 +476,8 @@
       c.addEventListener("click", t);
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
       if (!reduce) setTimeout(() => c.classList.add("flipped"), 1600);
+      const fit = () => { const note = view.querySelector(".pc-note"); if (note) { const over = pcFit(c), small = parseFloat(c.querySelector(".pc-body").style.fontSize || 99) < 13; note.hidden = !(over || small); } };
+      requestAnimationFrame(fit); addEventListener("resize", fit);
     });
     const mk = view.querySelector(".pc-make");
     if (mk) {
@@ -478,9 +488,11 @@
         card.querySelector(".pc-body").innerHTML = m.trim() ? nl(m) : "Saw this and thought of you.";
         card.querySelector(".pc-from").textContent = fr ? "— " + fr : "";
         mk.querySelector(".pc-count").textContent = 280 - m.length;
+        pcFit(card);
         done.hidden = true;
       };
       form.addEventListener("input", setText);
+      if (form.to.value) setText();
       form.addEventListener("focusin", () => card.classList.add("flipped"));
       card.addEventListener("click", () => card.classList.toggle("flipped"));
       mk.querySelectorAll(".pc-thumb").forEach(b => b.addEventListener("click", () => {
@@ -608,7 +620,7 @@
       switchGenre(a.dataset.genre);
       return;
     }
-    if (href !== location.pathname) history.pushState(null, "", href);
+    if (href !== location.pathname + location.search) history.pushState(null, "", href);
     go();
   });
   addEventListener("popstate", go);
