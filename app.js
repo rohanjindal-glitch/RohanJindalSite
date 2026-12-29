@@ -216,7 +216,6 @@
         <h1 class="rv" style="--d:.06s">${from ? esc(from) + " sent you this." : "This one is for you."}</h1>
         ${pcCard(ph, to, msg, from, true, q.get("d"))}
         <p class="pc-hint rv" style="--d:.2s">Tap the card to turn it over</p>
-        <div class="pc-note" hidden><p class="eyebrow">The full note</p><p class="pc-note-to">${to ? "Dear " + esc(to) + "," : "Dear you,"}</p><p>${nl(msg)}</p>${from ? `<p class="pc-note-from">— ${esc(from)}</p>` : ""}</div>
         <div class="pc-actions rv" style="--d:.24s"><a class="btn" href="/postcard/${pid(ph)}${from ? "?reply=" + encodeURIComponent(from) : ""}">Send one back <span>&rarr;</span></a><a class="btn ghost" href="/photography">See the photographs</a></div>
       </section>`;
       const pick = ph || PHOTOS[0];
@@ -476,7 +475,7 @@
       c.addEventListener("click", t);
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
       if (!reduce) setTimeout(() => c.classList.add("flipped"), 1600);
-      const fit = () => { const note = view.querySelector(".pc-note"); if (note) { const over = pcFit(c), small = parseFloat(c.querySelector(".pc-body").style.fontSize || 99) < 13; note.hidden = !(over || small); } };
+      const fit = () => pcFit(c);
       requestAnimationFrame(fit); addEventListener("resize", fit);
     });
     const mk = view.querySelector(".pc-make");
