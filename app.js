@@ -230,7 +230,7 @@
           ${pcCard(pick, "", "", "", false)}
           <form class="pc-form" autocomplete="off">
             <label>To<input name="to" maxlength="40" placeholder="Their name" value="${esc((q.get("reply") || "").slice(0, 40))}"></label>
-            <label>Your note<textarea name="m" maxlength="280" rows="4" placeholder="Saw this and thought of you."></textarea><small class="pc-count">280</small></label>
+            <label>Your note<textarea name="m" maxlength="180" rows="4" placeholder="Saw this and thought of you."></textarea><small class="pc-count">180</small></label>
             <label>From<input name="from" maxlength="40" placeholder="Your name"></label>
             <button class="btn" type="submit">Make my postcard <span>&rarr;</span></button>
             <div class="pc-done" hidden>
@@ -486,7 +486,7 @@
         card.querySelector(".pc-to").textContent = to ? `Dear ${to},` : "Dear you,";
         card.querySelector(".pc-body").innerHTML = m.trim() ? nl(m) : "Saw this and thought of you.";
         card.querySelector(".pc-from").textContent = fr ? "— " + fr : "";
-        mk.querySelector(".pc-count").textContent = 280 - m.length;
+        mk.querySelector(".pc-count").textContent = 180 - m.length;
         pcFit(card);
         done.hidden = true;
       };
