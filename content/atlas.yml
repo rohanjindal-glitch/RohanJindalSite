@@ -1,0 +1,73 @@
+# Atlas: places I've been. Coordinates are latitude/longitude (Google Maps -> right-click a place -> copy).
+# "stories" are post file names (without .md). "photos" (optional) are gallery photo names like p122;
+# if left empty, photos from those stories are used.
+title: Atlas
+intro: Every place I've written about, and the routes that connected them.
+places:
+  - name: Chandigarh
+    state: Punjab & Haryana
+    lat: 30.7333
+    lon: 76.7794
+    home: true
+    years: Home
+    note: Where every journey starts, and where it ends.
+    stories: [an-evening-of-strange-coincidences, back-to-where-i-started-5]
+  - name: Mumbai
+    state: Maharashtra
+    lat: 19.076
+    lon: 72.8777
+    years: 2023, 2026
+    note: My first solo trip, at sixteen. I went back three years later and found people who wanted to hear from me again.
+    stories: [beyond-azure-horizons-mumbai-1, beyond-azure-horizons-mumbai-2, beyond-azure-horizons-mumbai-3, back-to-where-i-started-1, back-to-where-i-started-2]
+  - name: Delhi
+    state: Delhi
+    lat: 28.6139
+    lon: 77.209
+    years: 2023, 2026
+    note: The city I keep passing through. Once, I had exactly an hour to cross it.
+    stories: [beyond-azure-horizons-agra-mathura-vrindavan, a-ticket-to-ahmedabad, back-to-where-i-started-5]
+  - name: Agra
+    state: Uttar Pradesh
+    lat: 27.1767
+    lon: 78.0081
+    years: 2023
+    note: Part of a slower trip after Mumbai.
+    stories: [beyond-azure-horizons-agra-mathura-vrindavan]
+  - name: Mathura
+    state: Uttar Pradesh
+    lat: 27.4924
+    lon: 77.6737
+    years: 2023
+    note: Shri Krishna Janmabhoomi, and a simple dharamshala to sleep in.
+    stories: [beyond-azure-horizons-agra-mathura-vrindavan]
+  - name: Vrindavan
+    state: Uttar Pradesh
+    lat: 27.5806
+    lon: 77.7006
+    years: 2023
+    note: Less a tourist place, more real India.
+    stories: [beyond-azure-horizons-agra-mathura-vrindavan]
+  - name: Ahmedabad
+    state: Gujarat
+    lat: 23.0225
+    lon: 72.5714
+    years: 2026 (twice)
+    note: Two tickets, two matches, and one century I slept through.
+    stories: [a-ticket-to-ahmedabad, a-ticket-to-ahmedabad-2, back-to-where-i-started-3]
+  - name: Udaipur
+    state: Rajasthan
+    lat: 24.5854
+    lon: 73.7125
+    years: 2026
+    note: Lake Pichola at night, a palace through my lens, and a lonely evening.
+    stories: [back-to-where-i-started-4]
+journeys:
+  - name: Beyond Azure Horizons
+    year: "2023"
+    route: [Chandigarh, Mumbai, Delhi, Agra, Mathura, Vrindavan]
+  - name: A Ticket to Ahmedabad
+    year: "2026"
+    route: [Chandigarh, Delhi, Ahmedabad]
+  - name: Back to Where I Started
+    year: "2026"
+    route: [Chandigarh, Mumbai, Ahmedabad, Udaipur, Delhi, Chandigarh]

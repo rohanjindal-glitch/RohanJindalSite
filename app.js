@@ -327,6 +327,48 @@
       </section>`;
     },
 
+    atlas() {
+      const AT = window.ATLAS;
+      if (!AT) return pages.notfound();
+      const P = AT.places, J = AT.journeys;
+      const W = 700, H = 1320, K = 100, CS = Math.cos(25 * Math.PI / 180);
+      const X = lon => +((lon - 71.3) * K * CS).toFixed(1), Y = lat => +((31.6 - lat) * K).toFixed(1);
+      const pt = name => { const p = P.find(q => q.name === name); return [X(p.lon), Y(p.lat)]; };
+      const slugOf = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const km = (a, b) => { const r = Math.PI / 180, d = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+      let total = 0;
+      const legs = J.map((j, ji) => j.route.slice(1).map((to, i) => {
+        const from = j.route[i], a = P.find(q => q.name === from), b = P.find(q => q.name === to);
+        total += km(a, b);
+        const [x1, y1] = pt(from), [x2, y2] = pt(to), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const bend = [1, -1, .5][ji % 3] * Math.min(110, len * .14);
+        const cx = (x1 + x2) / 2 - dy / len * bend, cy = (y1 + y2) / 2 + dx / len * bend;
+        return `<path class="at-leg" data-j="${ji}" pathLength="1" style="--i:${ji * 3 + i}" d="M${x1} ${y1} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}"/>`;
+      }).join("")).join("");
+      const grid = [20, 22, 24, 26, 28, 30].map(l => `<line x1="0" x2="${W}" y1="${Y(l)}" y2="${Y(l)}"/><text x="8" y="${Y(l) - 8}">${l}°N</text>`).join("")
+        + [72, 74, 76, 78].map(l => `<line y1="0" y2="${H}" x1="${X(l)}" x2="${X(l)}"/><text x="${X(l) + 8}" y="${H - 12}">${l}°E</text>`).join("");
+      const tropic = `<line class="at-tropic" x1="0" x2="${W}" y1="${Y(23.44)}" y2="${Y(23.44)}"/><text class="at-tropic-t" x="${W - 10}" y="${Y(23.44) + 22}" text-anchor="end">Tropic of Cancer</text>`;
+      const left = { Mathura: 1, Delhi: 1 };
+      const dots = P.map(p => { const x = X(p.lon), y = Y(p.lat), l = left[p.name];
+        return `<g class="at-place${p.home ? " home" : ""}" data-p="${slugOf(p.name)}" tabindex="0" role="button" aria-label="${esc(p.name)}" transform="translate(${x} ${y})">
+          <circle class="at-hit" r="30"/>${p.home ? `<circle class="at-ring" r="18"/>` : ""}<circle class="at-dot" r="${p.home ? 9 : 8}"/>
+          <text x="${l ? -20 : 20}" y="11" text-anchor="${l ? "end" : "start"}">${esc(p.name)}</text></g>`; }).join("");
+      return `
+      <section class="wrap page-head atlas-head">
+        <p class="eyebrow rv">${P.length} places &middot; ${J.length} journeys</p>
+        <h1 class="rv" style="--d:.1s">${esc(AT.title)}</h1>
+        <p class="lede rv" style="--d:.2s">${esc(AT.intro)}</p>
+      </section>
+      <section class="wrap atlas">
+        <div class="at-mapwrap rv">
+          <svg class="at-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places Rohan has travelled">
+            <g class="at-grid">${grid}</g>${tropic}<g class="at-legs">${legs}</g><g>${dots}</g>
+          </svg>
+          <p class="at-compass" aria-hidden="true">N &uarr;</p>
+        </div>
+        <aside class="at-panel rv" style="--d:.15s" aria-live="polite"></aside>
+      </section>`;
+    },
     notfound() {
       return `<section class="wrap page-head"><p class="eyebrow">404</p><h1>Nothing here.</h1><a class="btn" href="/">Back home <span>&rarr;</span></a></section>`;
     }
@@ -420,7 +462,7 @@
   document.querySelectorAll("img").forEach(i => { if (i.complete && !i.naturalWidth && i.getAttribute("src")) i.classList.add("img-failed"); });
 
   /* ---------- router ---------- */
-  const TITLES = { postcard: "Send a postcard", blog: "Writing", photography: "Photography", book: "Book", about: "About", work: "Work", elsewhere: "Elsewhere" };
+  const TITLES = { postcard: "Send a postcard", atlas: "Atlas", blog: "Writing", photography: "Photography", book: "Book", about: "About", work: "Work", elsewhere: "Elsewhere" };
 
   function route() {
     const [a, b] = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean);
@@ -445,7 +487,7 @@
       if (g) title = `${g.label || g.name} photography — Rohan Jindal`;
     }
     else if (a === "postcard") { html = pages.postcard(b); if (b && new URLSearchParams(location.search).get("m")) title = "A postcard for you — Rohan Jindal"; }
-    else if (["book", "about", "work", "elsewhere"].includes(a) && !b) html = pages[a]();
+    else if (["book", "about", "work", "elsewhere", "atlas"].includes(a) && !b) html = pages[a]();
     else { html = pages.notfound(); title = "Not found — Rohan Jindal"; }
     return { html, key, title };
   }
@@ -468,7 +510,69 @@
 
   /* ---------- reveal, parallax, lightbox ---------- */
   let io;
+  function atlasBind(root) {
+    const AT = window.ATLAS, P = AT.places, J = AT.journeys, panel = root.querySelector(".at-panel");
+    const slugOf = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const km = (a, b) => { const r = Math.PI / 180, d = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+    const jkm = j => j.route.slice(1).reduce((s, to, i) => s + km(P.find(q => q.name === j.route[i]), P.find(q => q.name === to)), 0);
+    const total = J.reduce((s, j) => s + jkm(j), 0);
+    const fmt = n => Math.round(n / 10) * 10 >= 1000 ? Math.round(n / 10) * 10 : Math.round(n);
+    const thumb = id => { const ph = PHOTOS.find(x => pid(x) === id); return ph ? ph : null; };
+    const setMap = (place, ji) => {
+      root.querySelectorAll(".at-place").forEach(g => {
+        const name = P.find(p => slugOf(p.name) === g.dataset.p).name;
+        g.classList.toggle("on", !!place && slugOf(place.name) === g.dataset.p);
+        g.classList.toggle("dim", ji != null && !J[ji].route.includes(name));
+      });
+      root.querySelectorAll(".at-leg").forEach(l => {
+        const j = +l.dataset.j, hit = ji != null ? j === ji : place ? J[j].route.includes(place.name) : false;
+        l.classList.toggle("hot", hit); l.classList.toggle("dim", (ji != null || !!place) && !hit);
+      });
+      root.querySelectorAll(".at-j").forEach(b => b.classList.toggle("on", +b.dataset.j === ji));
+    };
+    const journeyList = (ids, active) => `<div class="at-js">${ids.map(i => `<button class="at-j${i === active ? " on" : ""}" data-j="${i}"><span>${esc(J[i].name)}</span><small>${esc(J[i].year)} &middot; ${J[i].route.length} stops &middot; ${fmt(jkm(J[i])).toLocaleString("en-IN")} km</small></button>`).join("")}</div>`;
+    const overview = ji => {
+      panel.innerHTML = `<div class="at-card">
+        <p class="eyebrow">So far</p>
+        <p class="at-big">${fmt(total).toLocaleString("en-IN")}<span> km</span></p>
+        <p class="at-sub">across ${P.length} places, as the crow flies.</p>
+        <p class="eyebrow at-label">Journeys</p>${journeyList(J.map((_, i) => i), ji)}
+        <p class="eyebrow at-label">Places</p>
+        <div class="at-chips">${P.map(p => `<button class="at-chip${p.home ? " home" : ""}" data-p="${slugOf(p.name)}">${esc(p.name)}</button>`).join("")}</div>
+        <p class="at-hint">Tap a place on the map to see what happened there.</p></div>`;
+      setMap(null, ji);
+    };
+    const show = p => {
+      const stories = p.stories.map(s => POSTS.find(x => x.slug === s)).filter(Boolean);
+      const photos = p.photos.map(thumb).filter(Boolean).slice(0, 6);
+      const js = J.map((j, i) => j.route.includes(p.name) ? i : -1).filter(i => i >= 0);
+      panel.innerHTML = `<div class="at-card at-city">
+        <button class="at-back">&larr; All places</button>
+        <p class="eyebrow">${esc([p.state, p.years].filter(Boolean).join(" · "))}</p>
+        <h2>${esc(p.name)}${p.home ? ` <span class="at-home">Home</span>` : ""}</h2>
+        ${p.note ? `<p class="at-note">${esc(p.note)}</p>` : ""}
+        ${photos.length ? `<div class="at-photos">${photos.map(ph => `<a href="/postcard/${pid(ph)}" title="Send as a postcard">${img(ph.src, ph.title || "")}</a>`).join("")}</div>` : ""}
+        ${stories.length ? `<p class="eyebrow at-label">Stories from here</p><ul class="at-stories">${stories.map(s => `<li><a href="/blog/${s.slug}"><span>${esc(s.title)}</span><small>${esc(s.series ? s.series + (s.part ? " · Part " + s.part : "") : fmtDate(s.date))}</small></a></li>`).join("")}</ul>` : ""}
+        ${js.length ? `<p class="eyebrow at-label">Journeys through here</p>${journeyList(js)}` : ""}
+      </div>`;
+      setMap(p, null);
+      history.replaceState(null, "", "/atlas#" + slugOf(p.name));
+    };
+    const pick = slug => { const p = P.find(q => slugOf(q.name) === slug); if (p) show(p); };
+    root.addEventListener("click", e => {
+      const g = e.target.closest("[data-p]"), j = e.target.closest(".at-j"), back = e.target.closest(".at-back");
+      if (g) { pick(g.dataset.p); if (innerWidth < 900 && g.classList.contains("at-place")) panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+      else if (j) { overview(+j.dataset.j); history.replaceState(null, "", "/atlas"); if (innerWidth < 900) root.querySelector(".at-mapwrap").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+      else if (back) { overview(null); history.replaceState(null, "", "/atlas"); }
+    });
+    root.addEventListener("keydown", e => { const g = e.target.closest(".at-place"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.p); } });
+    const io2 = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { root.classList.add("drawn"); io2.disconnect(); } }), { threshold: .2 });
+    io2.observe(root.querySelector(".at-map"));
+    const h = location.hash.slice(1);
+    if (h && P.some(q => slugOf(q.name) === h)) pick(h); else overview(null);
+  }
   function bind() {
+    { const atl = view.querySelector(".atlas"); if (atl && window.ATLAS) atlasBind(atl); }
     // postcards
     view.querySelectorAll(".pc-flip").forEach(c => {
       const t = () => c.classList.toggle("flipped");

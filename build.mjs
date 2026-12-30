@@ -207,7 +207,34 @@ const fmtDate = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { da
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "content"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\nwindow.ABOUT = ${JSON.stringify(ABOUT)};\nwindow.WORK = ${JSON.stringify(WORK)};\n`);
+// Atlas: content/atlas.yml (places travelled and the journeys between them)
+let ATLAS = null;
+{
+  const f = path.join(ROOT, "content/atlas.yml");
+  if (fs.existsSync(f)) {
+    let raw;
+    try { raw = YAML.parse(fs.readFileSync(f, "utf8")) || {}; }
+    catch (e) { fail(`content/atlas.yml is not valid (${e.message.split("\n")[0]})`); raw = {}; }
+    const pidOf = s => s.split("/").pop().replace(/\.\w+$/, "");
+    const places = (raw.places || []).filter(p => p && p.name).map(p => {
+      const lat = Number(p.lat), lon = Number(p.lon);
+      if (!isFinite(lat) || !isFinite(lon)) fail(`content/atlas.yml: ${p.name} needs lat and lon numbers`);
+      const stories = (p.stories || []).map(String).filter(s => { const ok = POSTS.some(x => x.slug === s); if (!ok) fail(`content/atlas.yml: ${p.name} lists a story that doesn't exist: ${s}`); return ok; });
+      let photos = (p.photos || []).map(String);
+      if (!photos.length) for (const s of stories) for (const m of (POSTS.find(x => x.slug === s).html.match(/\/images\/gallery\/p\d+/g) || [])) photos.push(pidOf(m));
+      photos = [...new Set(photos)].filter(id => PHOTOS.some(ph => pidOf(ph.src) === id));
+      return { name: String(p.name), state: String(p.state || ""), lat, lon, home: !!p.home, years: String(p.years || ""), note: String(p.note || ""), stories, photos };
+    });
+    const journeys = (raw.journeys || []).filter(j => j && j.name).map(j => {
+      const route = (j.route || []).map(String);
+      for (const r of route) if (!places.some(p => p.name === r)) fail(`content/atlas.yml: journey "${j.name}" goes through "${r}", which isn't in places`);
+      return { name: String(j.name), year: String(j.year || ""), route };
+    });
+    if (places.length) ATLAS = { title: String(raw.title || "Atlas"), intro: String(raw.intro || ""), places, journeys };
+  }
+}
+
+fs.writeFileSync(path.join(OUT, "content/site.js"), `window.SITE = ${JSON.stringify(SITE)};\nwindow.ABOUT = ${JSON.stringify(ABOUT)};\nwindow.WORK = ${JSON.stringify(WORK)};\nwindow.ATLAS = ${JSON.stringify(ATLAS)};\n`);
 fs.copyFileSync(path.join(ROOT, "content/book.js"), path.join(OUT, "content/book.js"));
 fs.writeFileSync(path.join(OUT, "content/posts.js"),
   `window.POSTS = ${JSON.stringify(POSTS.map(({ file, ...p }) => p))};\n` +
@@ -386,6 +413,10 @@ if (WORK) add("/work", {
   desc: ("Rohan Jindal, Computer Science student at Chandigarh University, camera operator and AI hackathon winner. " + WORK.intro).slice(0, 200),
   image: SITE.hero,
   html: `<h1>${esc(WORK.title)}</h1><p>${esc(WORK.intro)}</p>${WORK.highlight ? `<h2>${esc(WORK.highlight.eyebrow)}</h2><p>${esc(WORK.highlight.text)}</p>` : ""}<h2>Education</h2><ul>${WORK.education.map(e => `<li>${esc(e.degree)}, ${esc(e.school)} (${esc(e.dates)})</li>`).join("")}</ul><h2>Experience</h2><ul>${WORK.experience.map(e => `<li>${esc(e.role)}, ${esc(e.org)} (${esc(e.dates)})</li>`).join("")}</ul><h2>Certifications</h2><ul>${WORK.certifications.map(c => `<li>${esc(c.name)} — ${esc(c.issuer)}</li>`).join("")}</ul><h2>Skills</h2><p>${esc(WORK.skills.flatMap(s => s.items).join(", "))}</p>`
+});
+if (ATLAS) add("/atlas", {
+  title: "Atlas — the places Rohan Jindal has travelled", desc: (ATLAS.intro + " " + ATLAS.places.map(p => p.name).join(", ") + ".").slice(0, 200), image: SITE.hero,
+  html: `<h1>${esc(ATLAS.title)}</h1><p>${esc(ATLAS.intro)}</p><ul>${ATLAS.places.map(p => `<li>${esc(p.name)}${p.state ? ", " + esc(p.state) : ""}: ${esc(p.note)}</li>`).join("")}</ul>`
 });
 add("/elsewhere", {
   title: "Elsewhere — Rohan Jindal", desc: "Find Rohan Jindal on Instagram, LinkedIn and Linktree.", image: SITE.hero,

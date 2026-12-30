@@ -106,6 +106,36 @@ collections:
               - { name: label, label: Label, widget: string }
               - { name: value, label: Text, widget: string }
           - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, quote] }
+      - name: atlas
+        label: Atlas (places travelled)
+        file: content/atlas.yml
+        fields:
+          - { name: title, label: Heading, widget: string }
+          - { name: intro, label: Intro, widget: text }
+          - name: places
+            label: Places
+            label_singular: Place
+            widget: list
+            summary: "{{name}} ({{years}})"
+            fields:
+              - { name: name, label: City, widget: string }
+              - { name: state, label: State, widget: string, required: false }
+              - { name: lat, label: Latitude (e.g. 19.076), widget: number, value_type: float }
+              - { name: lon, label: Longitude (e.g. 72.8777), widget: number, value_type: float }
+              - { name: home, label: This is home, widget: boolean, required: false, default: false }
+              - { name: years, label: When (e.g. 2023, 2026), widget: string, required: false }
+              - { name: note, label: One line about it, widget: text, required: false }
+              - { name: stories, label: Stories (post file names without .md), widget: list, required: false }
+              - { name: photos, label: Photos (optional, like p122), widget: list, required: false }
+          - name: journeys
+            label: Journeys (lines on the map)
+            label_singular: Journey
+            widget: list
+            summary: "{{name}} ({{year}})"
+            fields:
+              - { name: name, label: Name, widget: string }
+              - { name: year, label: Year, widget: string, required: false }
+              - { name: route, label: Route (city names in order), widget: list }
       - name: work
         label: Work page (studies, experience, certifications)
         file: content/work.yml
