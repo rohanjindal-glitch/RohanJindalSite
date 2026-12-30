@@ -1,6 +1,7 @@
 # Atlas: places I've been. Coordinates are latitude/longitude (Google Maps -> right-click a place -> copy).
 # "stories" are post file names (without .md). "photos" (optional) are gallery photo names like p122;
 # if left empty, photos from those stories are used.
+# "label" (optional): where the name sits next to the dot: right (default), left, above or below.
 title: Atlas
 intro: Every place I've written about, and the routes that connected them.
 places:
@@ -21,6 +22,7 @@ places:
     stories: [beyond-azure-horizons-mumbai-1, beyond-azure-horizons-mumbai-2, beyond-azure-horizons-mumbai-3, back-to-where-i-started-1, back-to-where-i-started-2]
   - name: Delhi
     state: Delhi
+    label: left
     lat: 28.6139
     lon: 77.209
     years: 2023, 2026
@@ -35,6 +37,7 @@ places:
     stories: [beyond-azure-horizons-agra-mathura-vrindavan]
   - name: Mathura
     state: Uttar Pradesh
+    label: left
     lat: 27.4924
     lon: 77.6737
     years: 2023
@@ -61,6 +64,39 @@ places:
     years: 2026
     note: Lake Pichola at night, a palace through my lens, and a lonely evening.
     stories: [back-to-where-i-started-4]
+  - name: Jaipur
+    state: Rajasthan
+    lat: 26.9124
+    lon: 75.7873
+  - name: Amritsar
+    state: Punjab
+    lat: 31.634
+    lon: 74.8723
+    label: left
+  - name: Anandpur Sahib
+    state: Punjab
+    lat: 31.2393
+    lon: 76.5025
+    label: left
+  - name: Mandi
+    state: Himachal Pradesh
+    lat: 31.7087
+    lon: 76.932
+    label: above
+  - name: Shimla
+    state: Himachal Pradesh
+    lat: 31.1048
+    lon: 77.1734
+    label: above
+  - name: Kufri
+    state: Himachal Pradesh
+    lat: 31.0978
+    lon: 77.2678
+  - name: Gwalior
+    state: Madhya Pradesh
+    lat: 26.2183
+    lon: 78.1828
+    label: left
 journeys:
   - name: Beyond Azure Horizons
     year: "2023"
@@ -71,3 +107,18 @@ journeys:
   - name: Back to Where I Started
     year: "2026"
     route: [Chandigarh, Mumbai, Ahmedabad, Udaipur, Delhi, Chandigarh]
+  - name: Jaipur
+    year: ""
+    route: [Chandigarh, Delhi, Jaipur, Chandigarh]
+  - name: Amritsar
+    year: ""
+    route: [Chandigarh, Amritsar, Chandigarh]
+  - name: Anandpur Sahib and Mandi
+    year: ""
+    route: [Chandigarh, Anandpur Sahib, Mandi, Chandigarh]
+  - name: Shimla and Kufri
+    year: ""
+    route: [Chandigarh, Shimla, Kufri, Shimla, Chandigarh]
+  - name: Gwalior and Agra
+    year: ""
+    route: [Chandigarh, Delhi, Gwalior, Agra, Chandigarh]

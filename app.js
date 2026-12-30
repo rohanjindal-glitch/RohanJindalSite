@@ -331,8 +331,8 @@
       const AT = window.ATLAS;
       if (!AT) return pages.notfound();
       const P = AT.places, J = AT.journeys;
-      const W = 700, H = 1320, K = 100, CS = Math.cos(25 * Math.PI / 180);
-      const X = lon => +((lon - 71.3) * K * CS).toFixed(1), Y = lat => +((31.6 - lat) * K).toFixed(1);
+      const W = 760, H = 1400, K = 100, CS = Math.cos(25 * Math.PI / 180);
+      const X = lon => +((lon - 71.3) * K * CS).toFixed(1), Y = lat => +((32.4 - lat) * K).toFixed(1);
       const pt = name => { const p = P.find(q => q.name === name); return [X(p.lon), Y(p.lat)]; };
       const slugOf = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const km = (a, b) => { const r = Math.PI / 180, d = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
@@ -345,14 +345,13 @@
         const cx = (x1 + x2) / 2 - dy / len * bend, cy = (y1 + y2) / 2 + dx / len * bend;
         return `<path class="at-leg" data-j="${ji}" pathLength="1" style="--i:${ji * 3 + i}" d="M${x1} ${y1} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}"/>`;
       }).join("")).join("");
-      const grid = [20, 22, 24, 26, 28, 30].map(l => `<line x1="0" x2="${W}" y1="${Y(l)}" y2="${Y(l)}"/><text x="8" y="${Y(l) - 8}">${l}°N</text>`).join("")
+      const grid = [20, 22, 24, 26, 28, 30, 32].map(l => `<line x1="0" x2="${W}" y1="${Y(l)}" y2="${Y(l)}"/><text x="8" y="${Y(l) - 8}">${l}°N</text>`).join("")
         + [72, 74, 76, 78].map(l => `<line y1="0" y2="${H}" x1="${X(l)}" x2="${X(l)}"/><text x="${X(l) + 8}" y="${H - 12}">${l}°E</text>`).join("");
       const tropic = `<line class="at-tropic" x1="0" x2="${W}" y1="${Y(23.44)}" y2="${Y(23.44)}"/><text class="at-tropic-t" x="${W - 10}" y="${Y(23.44) + 22}" text-anchor="end">Tropic of Cancer</text>`;
-      const left = { Mathura: 1, Delhi: 1 };
-      const dots = P.map(p => { const x = X(p.lon), y = Y(p.lat), l = left[p.name];
+            const dots = P.map(p => { const x = X(p.lon), y = Y(p.lat), L = { left: [-20, 11, "end"], above: [0, -24, "middle"], below: [0, 46, "middle"] }[p.label] || [20, 11, "start"];
         return `<g class="at-place${p.home ? " home" : ""}" data-p="${slugOf(p.name)}" tabindex="0" role="button" aria-label="${esc(p.name)}" transform="translate(${x} ${y})">
           <circle class="at-hit" r="30"/>${p.home ? `<circle class="at-ring" r="18"/>` : ""}<circle class="at-dot" r="${p.home ? 9 : 8}"/>
-          <text x="${l ? -20 : 20}" y="11" text-anchor="${l ? "end" : "start"}">${esc(p.name)}</text></g>`; }).join("");
+          <text x="${L[0]}" y="${L[1]}" text-anchor="${L[2]}">${esc(p.name)}</text></g>`; }).join("");
       return `
       <section class="wrap page-head atlas-head">
         <p class="eyebrow rv">${P.length} places &middot; ${J.length} journeys</p>
@@ -530,7 +529,7 @@
       });
       root.querySelectorAll(".at-j").forEach(b => b.classList.toggle("on", +b.dataset.j === ji));
     };
-    const journeyList = (ids, active) => `<div class="at-js">${ids.map(i => `<button class="at-j${i === active ? " on" : ""}" data-j="${i}"><span>${esc(J[i].name)}</span><small>${esc(J[i].year)} &middot; ${J[i].route.length} stops &middot; ${fmt(jkm(J[i])).toLocaleString("en-IN")} km</small></button>`).join("")}</div>`;
+    const journeyList = (ids, active) => `<div class="at-js">${ids.map(i => `<button class="at-j${i === active ? " on" : ""}" data-j="${i}"><span>${esc(J[i].name)}</span><small>${J[i].year ? esc(J[i].year) + " &middot; " : ""}${new Set(J[i].route).size} places &middot; ${fmt(jkm(J[i])).toLocaleString("en-IN")} km</small></button>`).join("")}</div>`;
     const overview = ji => {
       panel.innerHTML = `<div class="at-card">
         <p class="eyebrow">So far</p>

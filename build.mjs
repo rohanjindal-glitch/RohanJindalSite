@@ -223,7 +223,7 @@ let ATLAS = null;
       let photos = (p.photos || []).map(String);
       if (!photos.length) for (const s of stories) for (const m of (POSTS.find(x => x.slug === s).html.match(/\/images\/gallery\/p\d+/g) || [])) photos.push(pidOf(m));
       photos = [...new Set(photos)].filter(id => PHOTOS.some(ph => pidOf(ph.src) === id));
-      return { name: String(p.name), state: String(p.state || ""), lat, lon, home: !!p.home, years: String(p.years || ""), note: String(p.note || ""), stories, photos };
+      return { name: String(p.name), state: String(p.state || ""), lat, lon, home: !!p.home, label: ["left", "above", "below"].includes(String(p.label || "").toLowerCase()) ? String(p.label).toLowerCase() : "right", years: String(p.years || ""), note: String(p.note || ""), stories, photos };
     });
     const journeys = (raw.journeys || []).filter(j => j && j.name).map(j => {
       const route = (j.route || []).map(String);

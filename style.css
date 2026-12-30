@@ -507,7 +507,7 @@ body[data-page="work"] ::selection{background:var(--sun);color:#141414}
 .at-ring{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:atpulse 2.8s ease-out infinite}
 .at-place.home .at-dot{fill:var(--accent)}
 @keyframes atpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
-.at-place text{fill:var(--ink);font:400 36px var(--serif);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round;transition:fill .35s}
+.at-place text{fill:var(--ink);font:400 32px var(--serif);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round;transition:fill .35s}
 .at-place:hover .at-dot,.at-place:focus-visible .at-dot,.at-place.on .at-dot{transform:scale(1.6);fill:var(--accent)}
 .at-place:hover text,.at-place:focus-visible text,.at-place.on text{fill:var(--accent)}
 .at-panel{position:sticky;top:6.5rem}
