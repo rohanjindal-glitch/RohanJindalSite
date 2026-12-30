@@ -12,7 +12,7 @@ places:
     home: true
     years: Home
     note: Where every journey starts, and where it ends.
-    stories: [an-evening-of-strange-coincidences, back-to-where-i-started-5]
+    stories: [an-evening-of-strange-coincidences, first-flight, back-to-where-i-started-5]
   - name: Mumbai
     state: Maharashtra
     lat: 19.076
@@ -27,7 +27,7 @@ places:
     lon: 77.209
     years: 2023, 2026
     note: The city I keep passing through. Once, I had exactly an hour to cross it.
-    stories: [beyond-azure-horizons-agra-mathura-vrindavan, a-ticket-to-ahmedabad, back-to-where-i-started-5]
+    stories: [first-flight, beyond-azure-horizons-agra-mathura-vrindavan, a-ticket-to-ahmedabad, back-to-where-i-started-5]
   - name: Agra
     state: Uttar Pradesh
     lat: 27.1767
@@ -122,3 +122,6 @@ journeys:
   - name: Gwalior and Agra
     year: ""
     route: [Chandigarh, Delhi, Gwalior, Agra, Chandigarh]
+  - name: First Flight
+    year: ""
+    route: [Chandigarh, Delhi]
